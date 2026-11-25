@@ -589,6 +589,11 @@
   font-size: 12px;
 }
 
+.profile-input-shell .calendar-date-picker {
+  flex: 1;
+  min-width: 0;
+}
+
 .profile-input-shell--readonly {
   opacity: 0.65;
 }

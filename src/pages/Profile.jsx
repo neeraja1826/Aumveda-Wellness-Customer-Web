@@ -49,6 +49,7 @@ import {
 } from "../services/addressService";
 
 import { getCurrentLocation } from "../services/locationService";
+import CalendarDatePicker from "../components/CalendarDatePicker.jsx";
 
 import "../styles/profile.css";
 
@@ -1549,14 +1550,15 @@ function Profile() {
                     label="Date of Birth"
                     htmlFor="profile-date-of-birth"
                   >
-                    <CalendarDays size={16} />
-
-                    <input
+                    <CalendarDatePicker
                       id="profile-date-of-birth"
-                      name="dateOfBirth"
-                      type="date"
                       value={formData.dateOfBirth}
-                      onChange={handleChange}
+                      onChange={(value) =>
+                        setFormData((previous) => ({
+                          ...previous,
+                          dateOfBirth: value
+                        }))
+                      }
                     />
                   </ProfileField>
 
