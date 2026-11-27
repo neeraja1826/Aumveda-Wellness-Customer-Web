@@ -601,11 +601,9 @@ function Checkout() {
             type="button"
             onClick={handleBack}
             disabled={placingOrder}
+            aria-label={isBuyNow ? "Back to products" : "Back to cart"}
           >
             <ArrowLeft size={15} />
-            {isBuyNow
-              ? "Back to Products"
-              : "Back to Cart"}
           </button>
 
           <div className="checkout-progress">

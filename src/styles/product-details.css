@@ -47,6 +47,7 @@
 ============================================================ */
 
 .product-details-back {
+    min-width: 40px;
     min-height: 34px;
 
     display: inline-flex;

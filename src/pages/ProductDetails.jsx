@@ -926,10 +926,10 @@ function ProductDetails() {
 
                     <button
                         type="button"
+                        aria-label="Back to products"
                         onClick={() => navigate("/products")}
                     >
                         <ArrowLeft size={16} />
-                        Back to Products
                     </button>
 
                 </div>
@@ -957,10 +957,10 @@ function ProductDetails() {
                 <button
                     type="button"
                     className="product-details-back"
+                    aria-label="Back to products"
                     onClick={() => navigate("/products")}
                 >
                     <ArrowLeft size={15} />
-                    Products
                 </button>
 
 

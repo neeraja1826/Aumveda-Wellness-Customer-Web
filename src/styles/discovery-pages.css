@@ -21,6 +21,12 @@
   text-decoration: none;
 }
 
+.discovery-page__back--icon {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+}
+
 .discovery-page__header {
   margin: 0 auto 24px;
   text-align: center;

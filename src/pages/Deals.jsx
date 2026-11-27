@@ -122,9 +122,12 @@ export default function Deals() {
   return (
     <main className="discovery-page">
       <div className="discovery-page__container">
-        <Link className="discovery-page__back" to="/">
+        <Link
+          className="discovery-page__back discovery-page__back--icon"
+          to="/"
+          aria-label="Back to home"
+        >
           <ArrowLeft size={16} />
-          Back to Home
         </Link>
 
         <header className="discovery-page__header">

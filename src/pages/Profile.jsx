@@ -2033,12 +2033,9 @@ function Profile() {
                       ? "Getting Location..."
                       : "Get Current Location"}
                   </button>
-                  <span>
-                    Location is shared with OpenStreetMap to look up the address.
-                  </span>
                   {detectedLocation && (
                     <span role="status">
-                      Location detected: {detectedLocation}
+                      {detectedLocation}
                     </span>
                   )}
                 </div>
