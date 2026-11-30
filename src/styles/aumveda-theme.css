@@ -231,7 +231,7 @@ body {
         320px;
 
     overflow-x:
-        hidden;
+        clip;
 
     background:
         var(
@@ -734,7 +734,7 @@ body {
         320px;
 
     overflow-x:
-        hidden;
+        clip;
 
     background:
         var(

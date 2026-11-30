@@ -75,11 +75,19 @@
   min-width: 0;
 }
 
+.products-page .products-shop__sidebar {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+}
+
 /* 03 — FILTER SIDEBAR */
 
 .products-page .product-filters {
-  position: sticky;
-  top: 90px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 
   padding: 13px 12px;
 
@@ -1744,6 +1752,8 @@
 .products-filter-drawer .product-filters {
   position: static;
   top: auto;
+  max-height: none;
+  overflow-y: visible;
   box-shadow: none;
 }
 

@@ -203,7 +203,8 @@ function Checkout() {
   const {
     items,
     loading: cartLoading,
-    updateCartItem
+    updateCartItem,
+    refreshCart
   } = useCart();
 
   /* ========================================================
@@ -348,6 +349,12 @@ function Checkout() {
 
   const [orderError, setOrderError] =
     useState("");
+  const [orderSuccessVisible, setOrderSuccessVisible] =
+    useState(false);
+  const [orderSuccessMessage, setOrderSuccessMessage] =
+    useState(
+      "Thank you for shopping with AUMVEDA. Your order has been received."
+    );
 
   const [appliedCoupon, setAppliedCoupon] =
     useState(getAppliedCoupon);
@@ -609,9 +616,21 @@ function Checkout() {
         );
       } else {
         clearAppliedCoupon();
+
+        try {
+          await refreshCart?.();
+        } catch (refreshError) {
+          console.error(
+            "Cart refresh after order failed:",
+            refreshError
+          );
+        }
       }
 
-      window.location.assign("/orders");
+      setOrderSuccessMessage(
+        "Thank you for shopping with AUMVEDA. Your order has been received."
+      );
+      setOrderSuccessVisible(true);
 
     } catch (error) {
       console.error(
@@ -655,6 +674,58 @@ function Checkout() {
         <div className="checkout-loading">
           <div className="checkout-loading__spinner" />
           <p>Loading your order...</p>
+        </div>
+      </main>
+    );
+  }
+
+  /* ========================================================
+     ORDER SUCCESS MODAL
+  ======================================================== */
+
+  if (orderSuccessVisible) {
+    return (
+      <main className="checkout-page checkout-page--success">
+        <div
+          className="checkout-success-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-success-title"
+        >
+          <section className="checkout-success-card">
+            <div className="checkout-success-icon" aria-hidden="true">
+              <Check size={32} strokeWidth={2.5} />
+            </div>
+
+            <h1
+              id="checkout-success-title"
+              className="checkout-success-title"
+            >
+              Order placed successfully!
+            </h1>
+
+            <p className="checkout-success-message">
+              {orderSuccessMessage}
+            </p>
+
+            <div className="checkout-success-actions">
+              <button
+                type="button"
+                className="checkout-success-btn checkout-success-btn--primary"
+                onClick={() => navigate("/orders", { replace: true })}
+              >
+                View Orders
+              </button>
+
+              <button
+                type="button"
+                className="checkout-success-btn checkout-success-btn--secondary"
+                onClick={() => navigate("/", { replace: true })}
+              >
+                Continue Shopping
+              </button>
+            </div>
+          </section>
         </div>
       </main>
     );
