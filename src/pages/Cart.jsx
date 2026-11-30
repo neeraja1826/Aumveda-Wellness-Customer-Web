@@ -27,11 +27,6 @@ import {
     useWishlist
 } from "../context/WishlistContext";
 
-import CouponApplication from "../components/home/CouponApplication";
-import {
-    getAppliedCoupon
-} from "../services/appliedCouponStorage";
-
 import "../styles/cart.css";
 
 
@@ -78,8 +73,6 @@ function Cart() {
         items,
         loading,
         error,
-        totalQuantity,
-        subtotal,
         updateCartItem,
         removeFromCart,
         clearCart
@@ -98,29 +91,40 @@ function Cart() {
         useState("");
 
     const [
-        appliedCoupon,
-        setAppliedCoupon
+        deselectedItemIds,
+        setDeselectedItemIds
     ] =
-        useState(getAppliedCoupon);
+        useState([]);
 
-    const cartCoupon = appliedCoupon;
-    const couponContextKey = (items || [])
-        .map(item =>
-            `${item?.variant?.id || item?.variant_id || item?.variantId || item?.id}:${Number(item?.quantity || 1)}`
-        )
-        .sort()
-        .join("|");
+    const [
+        bulkActionError,
+        setBulkActionError
+    ] =
+        useState("");
 
-    const couponDiscount =
-        cartCoupon?.applied
-            ? Math.min(
-                Number(subtotal || 0),
-                Number(cartCoupon.discount_amount || 0)
-            )
-            : 0;
+    const [
+        bulkActionLoading,
+        setBulkActionLoading
+    ] =
+        useState(false);
 
-    const cartTotal =
-        Math.max(0, Number(subtotal || 0) - couponDiscount);
+    const selectedCartItems = (items || []).filter(
+        item => !deselectedItemIds.includes(String(item.id))
+    );
+    const selectedSubtotal = selectedCartItems.reduce(
+        (sum, item) =>
+            sum +
+            Number(item?.variant?.price ?? item?.price ?? 0) *
+                Number(item?.quantity || 1),
+        0
+    );
+    const selectedQuantity = selectedCartItems.reduce(
+        (sum, item) => sum + Number(item?.quantity || 1),
+        0
+    );
+    const allItemsSelected =
+        (items || []).length > 0 &&
+        selectedCartItems.length === (items || []).length;
 
 
     /* ========================================================
@@ -244,6 +248,70 @@ function Cart() {
        CLEAR CART
     ======================================================== */
 
+    function toggleCartItem(itemId) {
+        const id = String(itemId);
+
+        setDeselectedItemIds(current =>
+            current.includes(id)
+                ? current.filter(selectedId => selectedId !== id)
+                : [...current, id]
+        );
+    }
+
+    function toggleAllCartItems() {
+        setDeselectedItemIds(
+            allItemsSelected
+                ? items.map(item => String(item.id))
+                : []
+        );
+    }
+
+    async function handleRemoveSelected() {
+        if (!selectedCartItems.length || bulkActionLoading) {
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Remove ${selectedCartItems.length} selected ${
+                selectedCartItems.length === 1 ? "item" : "items"
+            } from your cart?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setBulkActionError("");
+        setBulkActionLoading(true);
+        const failedItemNames = [];
+
+        try {
+            for (const item of selectedCartItems) {
+                try {
+                    await removeFromCart(item.id);
+                } catch (removeError) {
+                    console.error(
+                        "Remove selected cart item failed:",
+                        removeError
+                    );
+                    failedItemNames.push(
+                        item.product?.name || "A product"
+                    );
+                }
+            }
+
+            if (failedItemNames.length) {
+                setBulkActionError(
+                    `${failedItemNames.length} selected ${
+                        failedItemNames.length === 1 ? "item was" : "items were"
+                    } not removed. Please try again.`
+                );
+            }
+        } finally {
+            setBulkActionLoading(false);
+        }
+    }
+
     async function handleClearCart() {
 
         if (!items.length) {
@@ -289,7 +357,7 @@ function Cart() {
 
     function handleCheckout() {
 
-        if (!items.length) {
+        if (!selectedCartItems.length) {
 
             return;
 
@@ -297,7 +365,11 @@ function Cart() {
 
 
         navigate(
-            "/checkout"
+            `/checkout?cartItemIds=${encodeURIComponent(
+                JSON.stringify(
+                    selectedCartItems.map(item => String(item.id))
+                )
+            )}`
         );
 
     }
@@ -468,31 +540,6 @@ function Cart() {
                 </div>
 
 
-                <div
-                    className="aumveda-cart-header__count"
-                >
-
-                    <ShoppingBag
-                        size={18}
-                    />
-
-                    <strong>
-                        {
-                            totalQuantity
-                        }
-                    </strong>
-
-                    <span>
-                        {
-                            totalQuantity ===
-                            1
-                                ? "item"
-                                : "items"
-                        }
-                    </span>
-
-                </div>
-
             </div>
 
 
@@ -530,6 +577,17 @@ function Cart() {
 
                     </div>
 
+                )
+            }
+
+            {
+                bulkActionError && (
+                    <div
+                        className="aumveda-cart-error"
+                        role="alert"
+                    >
+                        {bulkActionError}
+                    </div>
                 )
             }
 
@@ -585,7 +643,8 @@ function Cart() {
                                 handleClearCart
                             }
                             disabled={
-                                loading
+                                loading ||
+                                bulkActionLoading
                             }
                         >
 
@@ -597,6 +656,41 @@ function Cart() {
 
                         </button>
 
+                    </div>
+
+                    <div className="aumveda-cart-selection-toolbar">
+                        <label className="aumveda-cart-select-all">
+                            <input
+                                type="checkbox"
+                                checked={allItemsSelected}
+                                onChange={toggleAllCartItems}
+                                disabled={loading || bulkActionLoading}
+                                aria-label={
+                                    allItemsSelected
+                                        ? "Deselect all cart items"
+                                        : "Select all cart items"
+                                }
+                            />
+                            <span>Select all</span>
+                        </label>
+
+                        <span className="aumveda-cart-selected-count">
+                            {selectedCartItems.length} selected
+                        </span>
+
+                        <button
+                            type="button"
+                            className="aumveda-cart-remove-selected"
+                            onClick={handleRemoveSelected}
+                            disabled={
+                                !selectedCartItems.length ||
+                                loading ||
+                                bulkActionLoading
+                            }
+                        >
+                            <Trash2 size={14} />
+                            Remove selected
+                        </button>
                     </div>
 
 
@@ -683,6 +777,26 @@ function Cart() {
                                             className="aumveda-cart-item"
                                         >
 
+                                                <input
+                                                    className="aumveda-cart-item__select"
+                                                    type="checkbox"
+                                                    checked={
+                                                        !deselectedItemIds.includes(
+                                                            String(item.id)
+                                                        )
+                                                    }
+                                                    onChange={() =>
+                                                        toggleCartItem(item.id)
+                                                    }
+                                                    disabled={
+                                                        loading ||
+                                                        bulkActionLoading
+                                                    }
+                                                    aria-label={`Select ${
+                                                        product.name ||
+                                                        "AUMVEDA product"
+                                                    }`}
+                                                />
 
                                             {/* IMAGE */}
 
@@ -854,7 +968,8 @@ function Cart() {
                                                         disabled={
                                                             quantity <=
                                                             1 ||
-                                                            loading
+                                                            loading ||
+                                                            bulkActionLoading
                                                         }
                                                         onClick={() =>
                                                             changeQuantity(
@@ -884,6 +999,7 @@ function Cart() {
                                                         aria-label="Increase quantity"
                                                         disabled={
                                                             loading ||
+                                                            bulkActionLoading ||
                                                             (
                                                                 stock >
                                                                 0 &&
@@ -949,7 +1065,8 @@ function Cart() {
                                                         )
                                                     }
                                                     disabled={
-                                                        loading
+                                                        loading ||
+                                                        bulkActionLoading
                                                     }
                                                 >
 
@@ -974,7 +1091,8 @@ function Cart() {
                                                         )
                                                     }
                                                     disabled={
-                                                        loading
+                                                        loading ||
+                                                        bulkActionLoading
                                                     }
                                                 >
 
@@ -1037,14 +1155,6 @@ function Cart() {
 
                     </div>
 
-                    <CouponApplication
-                        placement="cart"
-                        subtotal={subtotal}
-                        coupon={cartCoupon}
-                        onChange={setAppliedCoupon}
-                        contextKey={couponContextKey}
-                    />
-
                     <div
                         className="aumveda-cart-summary__rows"
                     >
@@ -1057,7 +1167,7 @@ function Cart() {
 
                             <strong>
                                 {
-                                    totalQuantity
+                                    selectedQuantity
                                 }
                             </strong>
 
@@ -1075,22 +1185,13 @@ function Cart() {
                                 ₹
                                 {
                                     formatPrice(
-                                        subtotal
+                                        selectedSubtotal
                                     )
                                 }
 
                             </strong>
 
                         </div>
-
-                        {couponDiscount > 0 && (
-                            <div>
-                                <span>Coupon discount</span>
-                                <strong className="aumveda-cart-coupon-discount">
-                                    -₹{formatPrice(couponDiscount)}
-                                </strong>
-                            </div>
-                        )}
 
                     </div>
 
@@ -1114,7 +1215,7 @@ function Cart() {
                             ₹
                             {
                                 formatPrice(
-                                    cartTotal
+                                    selectedSubtotal
                                 )
                             }
 
@@ -1129,6 +1230,7 @@ function Cart() {
                         onClick={
                             handleCheckout
                         }
+                        disabled={!selectedCartItems.length}
                     >
 
                         Proceed to Checkout

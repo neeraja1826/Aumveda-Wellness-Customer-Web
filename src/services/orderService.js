@@ -1,5 +1,6 @@
 
 import { supabase } from "./supabase";
+import api from "./api";
 
 /* ============================================================
    AUMVEDA — CUSTOMER ORDER SERVICE
@@ -166,6 +167,62 @@ function confirmOrder(result) {
   return order;
 }
 
+function getRemoteCartLines(response) {
+  const envelope = response?.data;
+  const cart =
+    envelope &&
+    typeof envelope === "object" &&
+    (
+      envelope.data !== undefined ||
+      envelope.status !== undefined
+    )
+      ? envelope.data ?? envelope
+      : envelope ?? response;
+
+  if (!Array.isArray(cart?.items)) {
+    throw new Error(
+      "The server cart was not in the expected format."
+    );
+  }
+
+  return cart.items.map(item => {
+    const variantId =
+      item?.variant_id ??
+      item?.variantId ??
+      item?.variant?.id;
+    const quantity = Number(item?.quantity);
+
+    if (
+      !item?.id ||
+      !variantId ||
+      !Number.isInteger(quantity) ||
+      quantity < 1
+    ) {
+      throw new Error(
+        "A server cart item is missing valid product information."
+      );
+    }
+
+    return {
+      id: String(item.id),
+      variantId: String(variantId),
+      quantity
+    };
+  });
+}
+
+async function restoreRemoteCartLines(lines) {
+  for (const line of lines) {
+    await api.post(
+      "/cart/items",
+      {
+        variant_id: line.variantId,
+        quantity: line.quantity
+      }
+    );
+  }
+}
+
 /* ============================================================
    1. GET CUSTOMER ORDERS
 ============================================================ */
@@ -215,7 +272,8 @@ export async function createCustomerOrder({
   addressId,
   paymentMethod = "cod",
   couponCode = null,
-  couponPlacement = null
+  couponPlacement = null,
+  cartItemIds = null
 }) {
   if (!addressId) {
     throw new Error(
@@ -229,20 +287,113 @@ export async function createCustomerOrder({
     );
   }
 
-  const result = await requestOrders(
-    "/orders",
-    {
-      method: "POST",
-      body: {
-        address_id: addressId,
-        payment_method: "cod",
-        coupon_code: couponCode,
-        coupon_placement: couponPlacement
-      }
-    }
-  );
+  let removedUnselectedLines = [];
+  let selectedCartLines = null;
 
-  return confirmOrder(result);
+  if (cartItemIds !== null) {
+    if (
+      !Array.isArray(cartItemIds) ||
+      cartItemIds.length === 0
+    ) {
+      throw new Error(
+        "Select at least one cart item before checkout."
+      );
+    }
+
+    const requestedIds = new Set(
+      cartItemIds.map(String)
+    );
+
+    if (requestedIds.size !== cartItemIds.length) {
+      throw new Error(
+        "The selected cart items are invalid. Return to your cart and select them again."
+      );
+    }
+
+    const remoteCartLines = getRemoteCartLines(
+      await api.get("/cart")
+    );
+    selectedCartLines = remoteCartLines.filter(
+      line => requestedIds.has(line.id)
+    );
+
+    if (selectedCartLines.length !== requestedIds.size) {
+      throw new Error(
+        "Some selected products are no longer in your cart. Return to your cart and select them again."
+      );
+    }
+
+    const unselectedLines = remoteCartLines.filter(
+      line => !requestedIds.has(line.id)
+    );
+
+    try {
+      for (const line of unselectedLines) {
+        await api.delete(
+          `/cart/items/${encodeURIComponent(line.id)}`
+        );
+        removedUnselectedLines.push(line);
+      }
+    } catch (syncError) {
+      try {
+        await restoreRemoteCartLines(removedUnselectedLines);
+      } catch (restoreError) {
+        throw new Error(
+          `${syncError.message} Some unselected cart items could not be restored: ${restoreError.message}`,
+          { cause: syncError }
+        );
+      }
+
+      throw syncError;
+    }
+  }
+
+  let order;
+
+  try {
+    const result = await requestOrders(
+      "/orders",
+      {
+        method: "POST",
+        body: {
+          address_id: addressId,
+          payment_method: "cod",
+          coupon_code: couponCode,
+          coupon_placement: couponPlacement
+        }
+      }
+    );
+
+    order = confirmOrder(result);
+  } catch (orderError) {
+    try {
+      await restoreRemoteCartLines(removedUnselectedLines);
+    } catch (restoreError) {
+      throw new Error(
+        `${orderError.message} Some unselected cart items could not be restored: ${restoreError.message}`,
+        { cause: orderError }
+      );
+    }
+
+    throw orderError;
+  }
+
+  try {
+    await restoreRemoteCartLines(removedUnselectedLines);
+  } catch (restoreError) {
+    console.error(
+      "Order succeeded but unselected cart items could not be restored:",
+      restoreError
+    );
+
+    return {
+      ...order,
+      cartRestoreWarning:
+        "Your order was placed, but some unselected products could not be restored to your cart. Please review your cart before placing another order."
+    };
+  }
+
+  return order;
 }
 
 export async function validateCustomerCoupon({

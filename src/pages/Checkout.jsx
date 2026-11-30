@@ -4,11 +4,16 @@ import {
   Check,
   ChevronRight,
   CreditCard,
-  Home,
+  Landmark,
   MapPin,
   PackageCheck,
+  ReceiptText,
+  ShieldCheck,
   ShoppingBag,
-  Truck
+  Smartphone,
+  TicketPercent,
+  Truck,
+  Wallet
 } from "lucide-react";
 
 import {
@@ -54,9 +59,51 @@ const BUY_NOW_STORAGE_KEY = "aumveda_buy_now";
 
 function formatPrice(value) {
   return new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: 0
+    maximumFractionDigits: 2
   }).format(Number(value || 0));
 }
+
+const PAYMENT_OPTIONS = [
+  {
+    id: "cod",
+    method: "cod",
+    title: "Cash on Delivery",
+    subtitle: "Pay when your order is delivered",
+    Icon: Truck
+  },
+  {
+    id: "upi",
+    method: "online",
+    title: "UPI",
+    subtitle: "Pay using any UPI app",
+    Icon: Smartphone,
+    comingSoon: true
+  },
+  {
+    id: "card",
+    method: "online",
+    title: "Debit / Credit Card",
+    subtitle: "Visa, Mastercard, RuPay & more",
+    Icon: CreditCard,
+    comingSoon: true
+  },
+  {
+    id: "net-banking",
+    method: "online",
+    title: "Net Banking",
+    subtitle: "Pay using your bank account",
+    Icon: Landmark,
+    comingSoon: true
+  },
+  {
+    id: "wallet",
+    method: "online",
+    title: "Wallets",
+    subtitle: "Paytm, PhonePe & more",
+    Icon: Wallet,
+    comingSoon: true
+  }
+];
 
 function readBuyNowData() {
   try {
@@ -117,6 +164,28 @@ function getLineTotal(item) {
   );
 }
 
+function parseCartItemIds(value) {
+  if (value === null) {
+    return null;
+  }
+
+  try {
+    const itemIds = JSON.parse(value);
+    if (
+      !Array.isArray(itemIds) ||
+      itemIds.length === 0 ||
+      itemIds.some(itemId => typeof itemId !== "string" || !itemId)
+    ) {
+      return [];
+    }
+
+    return [...new Set(itemIds)];
+  } catch (error) {
+    console.error("Invalid selected cart item IDs:", error);
+    return [];
+  }
+}
+
 function Checkout() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -134,8 +203,7 @@ function Checkout() {
   const {
     items,
     loading: cartLoading,
-    totalQuantity: cartTotalQuantity,
-    subtotal: cartSubtotal
+    updateCartItem
   } = useCart();
 
   /* ========================================================
@@ -151,6 +219,13 @@ function Checkout() {
 
   const requestedAddressId =
     searchParams.get("addressId");
+  const requestedCartItemIds = parseCartItemIds(
+    searchParams.get("cartItemIds")
+  );
+  const requestedCartItemIdSet =
+    requestedCartItemIds === null
+      ? null
+      : new Set(requestedCartItemIds);
 
   const authReturnState = {
     from: {
@@ -208,17 +283,35 @@ function Checkout() {
       ]
     : [];
 
+  const selectedCartItems =
+    requestedCartItemIdSet === null
+      ? (items || [])
+      : (items || []).filter(item =>
+          requestedCartItemIdSet.has(String(item.id))
+        );
+  const invalidCartSelection =
+    requestedCartItemIds !== null &&
+    (
+      requestedCartItemIds.length === 0 ||
+      requestedCartItemIds.some(
+        itemId =>
+          !(items || []).some(
+            item => String(item.id) === itemId
+          )
+      )
+    );
   const checkoutItems = isBuyNow
     ? buyNowItems
-    : (items || []);
-
-  const checkoutTotalQuantity = isBuyNow
-    ? buyNowQuantity
-    : Number(cartTotalQuantity || 0);
+    : invalidCartSelection
+      ? []
+      : selectedCartItems;
 
   const checkoutSubtotal = isBuyNow
     ? buyNowPrice * buyNowQuantity
-    : Number(cartSubtotal || 0);
+    : checkoutItems.reduce(
+        (total, item) => total + getLineTotal(item),
+        0
+      );
   const couponContextKey = checkoutItems
     .map(item =>
       `${item?.variant?.id || item?.variant_id || item?.variantId || item?.id}:${Number(item?.quantity || 1)}`
@@ -236,6 +329,8 @@ function Checkout() {
   const [addressError, setAddressError] = useState("");
   const [selectedAddressId, setSelectedAddressId] =
     useState("");
+  const [addressPickerOpen, setAddressPickerOpen] =
+    useState(false);
 
   /* ========================================================
      PAYMENT & SUBMISSION
@@ -243,9 +338,13 @@ function Checkout() {
 
   const [paymentMethod, setPaymentMethod] =
     useState("cod");
+  const [selectedPaymentOption, setSelectedPaymentOption] =
+    useState("cod");
 
   const [placingOrder, setPlacingOrder] =
     useState(false);
+  const [updatingCartItemId, setUpdatingCartItemId] =
+    useState(null);
 
   const [orderError, setOrderError] =
     useState("");
@@ -253,6 +352,8 @@ function Checkout() {
   const [appliedCoupon, setAppliedCoupon] =
     useState(getAppliedCoupon);
   const [buyNowCoupon, setBuyNowCoupon] = useState(null);
+  const [couponSheetOpen, setCouponSheetOpen] =
+    useState(false);
 
   const submittingRef = useRef(false);
 
@@ -357,6 +458,45 @@ function Checkout() {
     checkoutSubtotal + deliveryCharge - couponDiscount
   );
 
+  async function changeCheckoutQuantity(item, nextQuantity) {
+    if (isBuyNow || placingOrder || updatingCartItemId !== null) {
+      return;
+    }
+
+    const quantity = Number(nextQuantity);
+    const variant = getVariant(item);
+    const product = getProduct(item);
+    const stock = Number(
+      variant?.stock_quantity ??
+      product?.stock_quantity ??
+      0
+    );
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      return;
+    }
+
+    if (stock > 0 && quantity > stock) {
+      setOrderError(`Only ${stock} item${stock === 1 ? "" : "s"} available.`);
+      return;
+    }
+
+    setUpdatingCartItemId(String(item.id));
+    setOrderError("");
+
+    try {
+      await updateCartItem(item.id, quantity);
+    } catch (error) {
+      console.error("Checkout quantity update failed:", error);
+      setOrderError(
+        error?.message ||
+        "Unable to update this quantity. Please try again."
+      );
+    } finally {
+      setUpdatingCartItemId(null);
+    }
+  }
+
   /* ========================================================
      BACK
   ======================================================== */
@@ -443,6 +583,7 @@ function Checkout() {
         createdOrder = await createCustomerOrder({
           addressId: selectedAddress.id,
           paymentMethod: "cod",
+          cartItemIds: requestedCartItemIds,
           couponCode: effectiveCoupon?.applied
             ? effectiveCoupon.code
             : null,
@@ -457,6 +598,10 @@ function Checkout() {
         createdOrder.order_number,
         createdOrder.order_id
       );
+
+      if (createdOrder.cartRestoreWarning) {
+        window.alert(createdOrder.cartRestoreWarning);
+      }
 
       if (isBuyNow) {
         sessionStorage.removeItem(
@@ -532,17 +677,21 @@ function Checkout() {
           <h1>
             {isBuyNow
               ? "Product unavailable"
-              : "Your cart is empty"}
+              : invalidCartSelection
+                ? "Selection unavailable"
+                : "Your cart is empty"}
           </h1>
 
           <p>
             {isBuyNow
               ? "Return to Products and choose an item to purchase."
-              : "Add products to your cart before proceeding to checkout."}
+              : invalidCartSelection
+                ? "Some selected products are no longer in your cart. Return to your cart and select items again."
+                : "Add products to your cart before proceeding to checkout."}
           </p>
 
-          <Link to="/products">
-            Explore Products
+          <Link to={invalidCartSelection ? "/cart" : "/products"}>
+            {invalidCartSelection ? "Return to Cart" : "Explore Products"}
             <ChevronRight size={16} />
           </Link>
         </div>
@@ -594,9 +743,7 @@ function Checkout() {
     <main className="checkout-page">
       <div className="checkout-container">
 
-        {/* TOP NAVIGATION */}
-
-        <div className="checkout-top">
+        <header className="checkout-mobile-header" aria-label="Checkout navigation">
           <button
             type="button"
             onClick={handleBack}
@@ -606,58 +753,46 @@ function Checkout() {
             <ArrowLeft size={15} />
           </button>
 
-          <div className="checkout-progress">
-            <span className="is-active">
-              Cart
-            </span>
-            <ChevronRight size={12} />
-            <span className="is-active">
-              Checkout
-            </span>
-            <ChevronRight size={12} />
-            <span>Order</span>
-          </div>
-        </div>
-
-        {/* HEADER */}
-
-        <header className="checkout-header">
-          <span>
-            {isBuyNow
-              ? "BUY NOW"
-              : "COMPLETE YOUR ORDER"}
-          </span>
-
           <h1>Checkout</h1>
 
-          <p>
-            {isBuyNow
-              ? "Confirm your delivery details and review the selected product."
-              : "Confirm your delivery details, review your products and choose a payment option."}
-          </p>
+          <ShieldCheck size={23} aria-hidden="true" />
         </header>
-
-        {/* MAIN LAYOUT */}
 
         <div className="checkout-layout">
           <div className="checkout-main">
 
             {/* STEP 1 — ADDRESS */}
 
-            <section className="checkout-card">
-              <div className="checkout-card__heading">
-                <div className="checkout-step-icon">
-                  1
+            <section className="checkout-card checkout-card--address">
+              <div className="checkout-card__heading checkout-card__heading--compact">
+                <div className="checkout-section-icon">
+                  <MapPin size={20} />
                 </div>
 
-                <div>
-                  <span>DELIVERY</span>
-                  <h2>Delivery Address</h2>
-                  <p>
-                    Choose where you would like
-                    your order delivered.
-                  </p>
-                </div>
+                <h2>Deliver to</h2>
+
+                {selectedAddress ? (
+                  <button
+                    type="button"
+                    className="checkout-change-button"
+                    onClick={() =>
+                      setAddressPickerOpen(current => !current)
+                    }
+                    disabled={placingOrder}
+                  >
+                    {addressPickerOpen ? "Done" : "Change"}
+                    <ChevronRight size={16} />
+                  </button>
+                ) : (
+                  <Link
+                    className="checkout-change-button"
+                    to="/profile"
+                    state={addressReturnState}
+                  >
+                    Add Address
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
               </div>
 
               {addressError && (
@@ -695,108 +830,128 @@ function Checkout() {
                   </Link>
                 </div>
               ) : (
-                <div className="checkout-addresses">
-                  {addresses.map(address => {
-                    const selected =
-                      String(selectedAddressId) ===
-                      String(address.id);
+                <>
+                  {selectedAddress && !addressPickerOpen && (
+                    <div className="checkout-address-summary">
+                      <div className="checkout-address-summary__identity">
+                        <strong>{selectedAddress.recipient_name}</strong>
+                        {selectedAddress.label && (
+                          <span>{selectedAddress.label.toUpperCase()}</span>
+                        )}
+                      </div>
+                      <p>
+                        {[
+                          selectedAddress.address_line1,
+                          selectedAddress.address_line2,
+                          selectedAddress.city,
+                          selectedAddress.state,
+                          selectedAddress.postal_code
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                      {selectedAddress.phone && (
+                        <small>{selectedAddress.phone}</small>
+                      )}
+                    </div>
+                  )}
 
-                    return (
-                      <button
-                        key={address.id}
-                        type="button"
-                        disabled={placingOrder}
-                        className={
-                          selected
-                            ? "checkout-address checkout-address--selected"
-                            : "checkout-address"
-                        }
-                        onClick={() => {
-                          setSelectedAddressId(address.id);
-                          setAddressError("");
-                          setOrderError("");
-                        }}
+                  {(addressPickerOpen || !selectedAddress) && (
+                    <>
+                      <div className="checkout-addresses">
+                        {addresses.map(address => {
+                          const selected =
+                            String(selectedAddressId) ===
+                            String(address.id);
+
+                          return (
+                            <button
+                              key={address.id}
+                              type="button"
+                              disabled={placingOrder}
+                              className={
+                                selected
+                                  ? "checkout-address checkout-address--selected"
+                                  : "checkout-address"
+                              }
+                              onClick={() => {
+                                setSelectedAddressId(address.id);
+                                setAddressPickerOpen(false);
+                                setAddressError("");
+                                setOrderError("");
+                              }}
+                            >
+                              <div className="checkout-address__radio">
+                                {selected && <Check size={12} />}
+                              </div>
+
+                              <div className="checkout-address__content">
+                                <div className="checkout-address__top">
+                                  <strong>{address.label || "Address"}</strong>
+                                  {address.is_default && <span>Default</span>}
+                                </div>
+                                <h3>{address.recipient_name}</h3>
+                                <p>
+                                  {[
+                                    address.address_line1,
+                                    address.address_line2,
+                                    address.city,
+                                    address.state,
+                                    address.postal_code,
+                                    address.country
+                                  ]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                                {address.phone && <small>{address.phone}</small>}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <Link
+                        className="checkout-manage-address"
+                        to="/profile"
+                        state={addressReturnState}
                       >
-                        <div className="checkout-address__radio">
-                          {selected && <Check size={12} />}
-                        </div>
-
-                        <div className="checkout-address__content">
-                          <div className="checkout-address__top">
-                            <strong>
-                              {address.label || "Address"}
-                            </strong>
-
-                            {address.is_default && (
-                              <span>Default</span>
-                            )}
-                          </div>
-
-                          <h3>
-                            {address.recipient_name}
-                          </h3>
-
-                          <p>
-                            {address.address_line1}
-
-                            {address.address_line2
-                              ? `, ${address.address_line2}`
-                              : ""}
-
-                            <br />
-
-                            {address.city},{" "}
-                            {address.state}
-                            {" - "}
-                            {address.postal_code}
-
-                            {address.country && (
-                              <>
-                                <br />
-                                {address.country}
-                              </>
-                            )}
-                          </p>
-
-                          {address.phone && (
-                            <small>{address.phone}</small>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+                        Manage Addresses
+                        <ChevronRight size={13} />
+                      </Link>
+                    </>
+                  )}
+                </>
               )}
-
-              <div className="checkout-manage-address">
-                <Link
-                  to="/profile"
-                  state={addressReturnState}
-                >
-                  Manage Addresses
-                  <ChevronRight size={13} />
-                </Link>
-              </div>
             </section>
 
             {/* STEP 2 — ITEMS */}
 
-            <section className="checkout-card">
-              <div className="checkout-card__heading">
-                <div className="checkout-step-icon">
-                  2
+            <section className="checkout-card checkout-card--items">
+              <div className="checkout-card__heading checkout-card__heading--compact">
+                <div className="checkout-section-icon">
+                  <ShoppingBag size={20} />
                 </div>
 
-                <div>
-                  <span>REVIEW</span>
-                  <h2>Order Items</h2>
+                <h2>
+                  Order Summary{" "}
+                  <span className="checkout-item-count">
+                    ({checkoutItems.length}{" "}
+                    {checkoutItems.length === 1 ? "Item" : "Items"})
+                  </span>
+                </h2>
 
-                  <p>
-                    {isBuyNow
-                      ? "Review the product selected with Buy Now."
-                      : "Check your products before placing the order."}
-                  </p>
-                </div>
+                {!isBuyNow && (
+                  <Link className="checkout-change-button" to="/cart">
+                    Edit Items
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
+                {isBuyNow && (
+                  <Link className="checkout-change-button" to="/products">
+                    Change
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
               </div>
 
               <div className="checkout-products">
@@ -804,6 +959,11 @@ function Checkout() {
                   const product = getProduct(item);
                   const variant = getVariant(item);
                   const quantity = getItemQuantity(item);
+                  const stock = Number(
+                    variant?.stock_quantity ??
+                    product?.stock_quantity ??
+                    0
+                  );
                   const lineTotal = getLineTotal(item);
 
                   return (
@@ -835,9 +995,43 @@ function Checkout() {
                           <span>{variant.name}</span>
                         )}
 
-                        <small>
-                          Quantity: {quantity}
-                        </small>
+                        {isBuyNow ? (
+                          <small>Qty: {quantity}</small>
+                        ) : (
+                          <div className="checkout-quantity">
+                            <button
+                              type="button"
+                              aria-label={`Decrease ${product.name || "product"} quantity`}
+                              disabled={
+                                quantity <= 1 ||
+                                cartLoading ||
+                                updatingCartItemId !== null ||
+                                placingOrder
+                              }
+                              onClick={() =>
+                                changeCheckoutQuantity(item, quantity - 1)
+                              }
+                            >
+                              −
+                            </button>
+                            <span>{quantity}</span>
+                            <button
+                              type="button"
+                              aria-label={`Increase ${product.name || "product"} quantity`}
+                              disabled={
+                                cartLoading ||
+                                updatingCartItemId !== null ||
+                                placingOrder ||
+                                (stock > 0 && quantity >= stock)
+                              }
+                              onClick={() =>
+                                changeCheckoutQuantity(item, quantity + 1)
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="checkout-product__price">
@@ -851,245 +1045,208 @@ function Checkout() {
 
             {/* STEP 3 — PAYMENT */}
 
-            <section className="checkout-card">
-              <div className="checkout-card__heading">
-                <div className="checkout-step-icon">
-                  3
+            <section className="checkout-card checkout-card--payment">
+              <div className="checkout-card__heading checkout-card__heading--compact">
+                <div className="checkout-section-icon">
+                  <CreditCard size={20} />
                 </div>
 
-                <div>
-                  <span>PAYMENT</span>
+                <div className="checkout-payment-heading">
                   <h2>Payment Method</h2>
-                  <p>
-                    Select an available payment option.
-                  </p>
+                  <p>Choose a payment option</p>
                 </div>
               </div>
 
               <div className="checkout-payment-options">
-                <button
-                  type="button"
-                  disabled={placingOrder}
-                  className={
-                    paymentMethod === "cod"
-                      ? "checkout-payment checkout-payment--selected"
-                      : "checkout-payment"
-                  }
-                  onClick={() => {
-                    setPaymentMethod("cod");
-                    setAddressError("");
-                    setOrderError("");
-                  }}
-                >
-                  <span className="checkout-payment__radio">
-                    {paymentMethod === "cod" && (
-                      <Check size={11} />
-                    )}
-                  </span>
+                {PAYMENT_OPTIONS.map(option => {
+                  const OptionIcon = option.Icon;
+                  const selected = selectedPaymentOption === option.id;
 
-                  <Truck size={19} />
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      disabled={placingOrder}
+                      className={[
+                        "checkout-payment",
+                        selected && "checkout-payment--selected",
+                        option.comingSoon && "checkout-payment--coming-soon"
+                      ].filter(Boolean).join(" ")}
+                      onClick={() => {
+                        setSelectedPaymentOption(option.id);
+                        setPaymentMethod(option.method);
+                        setAddressError("");
+                        setOrderError("");
+                      }}
+                    >
+                      <span className="checkout-payment__icon">
+                        <OptionIcon size={20} />
+                      </span>
 
-                  <span>
-                    <strong>Cash on Delivery</strong>
-                    <small>
-                      Pay when your order arrives
-                    </small>
-                  </span>
-                </button>
+                      <span className="checkout-payment__copy">
+                        <strong>{option.title}</strong>
+                        <small>{option.subtitle}</small>
+                      </span>
 
-                <button
-                  type="button"
-                  disabled={placingOrder}
-                  className={
-                    paymentMethod === "online"
-                      ? "checkout-payment checkout-payment--selected"
-                      : "checkout-payment"
-                  }
-                  onClick={() => {
-                    setPaymentMethod("online");
-                    setAddressError("");
-                    setOrderError("");
-                  }}
-                >
-                  <span className="checkout-payment__radio">
-                    {paymentMethod === "online" && (
-                      <Check size={11} />
-                    )}
-                  </span>
+                      {option.comingSoon && (
+                        <span className="checkout-payment__availability">
+                          Coming soon
+                        </span>
+                      )}
 
-                  <CreditCard size={19} />
-
-                  <span>
-                    <strong>Online Payment</strong>
-                    <small>UPI and card payment</small>
-                  </span>
-                </button>
+                      <span className="checkout-payment__radio">
+                        {selected && <Check size={11} />}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               {paymentMethod === "online" && (
                 <div className="checkout-payment-note">
-                  Online payment is not connected yet.
-                  Use Cash on Delivery for current testing.
+                  Online payments are coming soon. Please choose Cash on Delivery
+                  to place your order.
                 </div>
               )}
             </section>
+
           </div>
 
-          {/* ORDER SUMMARY */}
-
           <aside className="checkout-summary">
-            <div className="checkout-summary__header">
-              <span>
-                {isBuyNow
-                  ? "BUY NOW SUMMARY"
-                  : "ORDER SUMMARY"}
+            <button
+              type="button"
+              className="checkout-coupon-row"
+              onClick={() => setCouponSheetOpen(true)}
+              aria-label="Apply a coupon"
+            >
+              <span className="checkout-section-icon">
+                <TicketPercent size={20} />
               </span>
-              <h2>Your Order</h2>
-            </div>
+              <span className="checkout-coupon-row__content">
+                <strong>Apply Coupon</strong>
+                {effectiveCoupon?.applied ? (
+                  <small className="checkout-coupon-row__applied">
+                    <Check size={14} />
+                    {effectiveCoupon.code} applied — saving ₹
+                    {formatPrice(couponDiscount)}
+                  </small>
+                ) : (
+                  <small>Save more on this order</small>
+                )}
+              </span>
+              <ChevronRight size={19} />
+            </button>
 
-            {/* PRODUCT PREVIEW */}
-
-            <div className="checkout-summary-products">
-              {checkoutItems.slice(0, 3).map(item => {
-                const product = getProduct(item);
-
-                return (
-                  <div
-                    key={`summary-${item.id}`}
-                    className="checkout-summary-product"
-                  >
-                    <div>
-                      {product.image ? (
-                        <img
-                          src={product.image}
-                          alt={product.name || "Product"}
-                        />
-                      ) : (
-                        <ShoppingBag size={15} />
-                      )}
-                    </div>
-
-                    <span>
-                      {product.name || "Product"}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* PRICE SUMMARY */}
-
-            <CouponApplication
-              placement="checkout"
-              subtotal={checkoutSubtotal}
-              coupon={effectiveCoupon}
-              onChange={isBuyNow ? setBuyNowCoupon : setAppliedCoupon}
-              variantId={isBuyNow ? buyNowVariantId : null}
-              quantity={isBuyNow ? buyNowQuantity : null}
-              contextKey={couponContextKey}
-              persist={!isBuyNow}
-            />
-
-            <div className="checkout-summary__rows">
-              <div>
-                <span>Items</span>
-                <strong>
-                  {checkoutTotalQuantity}
-                </strong>
+            <section className="checkout-card checkout-price-card">
+              <div className="checkout-card__heading checkout-card__heading--compact">
+                <div className="checkout-section-icon">
+                  <ReceiptText size={20} />
+                </div>
+                <h2>Price Details</h2>
               </div>
 
-              <div>
-                <span>Subtotal</span>
-                <strong>
-                  ₹{formatPrice(checkoutSubtotal)}
-                </strong>
-              </div>
-
-              <div>
-                <span>Delivery</span>
-                <strong className="checkout-free">
-                  FREE
-                </strong>
-              </div>
-
-              {couponDiscount > 0 && (
+              <div className="checkout-price-rows">
                 <div>
-                  <span>Coupon discount</span>
-                  <strong className="checkout-coupon-discount">
-                    -₹{formatPrice(couponDiscount)}
-                  </strong>
-                </div>
-              )}
-            </div>
-
-            <div className="checkout-summary__divider" />
-
-            <div className="checkout-summary__total">
-              <span>Total</span>
-              <strong>
-                ₹{formatPrice(total)}
-              </strong>
-            </div>
-
-            {/* SELECTED ADDRESS */}
-
-            {selectedAddress && (
-              <div className="checkout-summary-address">
-                <div className="checkout-summary-address__label">
-                  <Home size={14} />
-                  Delivering to
+                  <span>
+                    Item Total ({checkoutItems.length}{" "}
+                    {checkoutItems.length === 1 ? "Item" : "Items"})
+                  </span>
+                  <strong>₹{formatPrice(checkoutSubtotal)}</strong>
                 </div>
 
-                <strong className="checkout-summary-address__name">
-                  {selectedAddress.recipient_name}
-                </strong>
+                {couponDiscount > 0 && (
+                  <div className="checkout-price-row--discount">
+                    <span>Coupon Discount</span>
+                    <strong>- ₹{formatPrice(couponDiscount)}</strong>
+                  </div>
+                )}
 
-                <div className="checkout-summary-address__full">
-                  {selectedAddress.address_line1 && (
-                    <p>
-                      {selectedAddress.address_line1}
-                    </p>
-                  )}
-
-                  {selectedAddress.address_line2 && (
-                    <p>
-                      {selectedAddress.address_line2}
-                    </p>
-                  )}
-
-                  <p>
-                    {selectedAddress.city},{" "}
-                    {selectedAddress.state}
-                    {" - "}
-                    {selectedAddress.postal_code}
-                  </p>
-
-                  {selectedAddress.phone && (
-                    <p className="checkout-summary-address__phone">
-                      {selectedAddress.phone}
-                    </p>
-                  )}
+                <div>
+                  <span className="checkout-price-delivery-label">
+                    Delivery Charges
+                    <span
+                      className="checkout-price-info"
+                      title="Delivery is free for this order."
+                      aria-label="Delivery is free for this order"
+                    >
+                      i
+                    </span>
+                  </span>
+                  <strong className="checkout-free">FREE</strong>
                 </div>
               </div>
-            )}
 
-            {/* ORDER ERROR */}
+              <div className="checkout-price-total">
+                <strong>Total Amount</strong>
+                <strong>₹{formatPrice(total)}</strong>
+              </div>
+            </section>
 
             {orderError && (
               <div
                 className="checkout-message checkout-message--error"
                 role="alert"
                 aria-live="polite"
-                style={{
-                  marginTop: 14,
-                  marginBottom: 0
-                }}
               >
                 {orderError}
               </div>
             )}
 
-            {/* PLACE ORDER */}
+            {isBuyNow && !buyNowVariantId && (
+              <div className="checkout-message checkout-message--error" role="alert">
+                This product's variant was not provided. Return to Products and
+                try Buy Now again.
+              </div>
+            )}
+
+            <div className="checkout-summary__actions">
+              <button
+                type="button"
+                className="checkout-place-order"
+                onClick={handlePlaceOrder}
+                disabled={
+                  placingOrder ||
+                  !selectedAddress ||
+                  addressesLoading ||
+                  (!isBuyNow && cartLoading) ||
+                  paymentMethod !== "cod" ||
+                  (isBuyNow && !buyNowVariantId)
+                }
+              >
+                {placingOrder ? "Placing Order..." : "Place Order"}
+                {!placingOrder && <ChevronRight size={18} />}
+              </button>
+
+              {!selectedAddress && (
+                <p className="checkout-summary-warning">
+                  Select a delivery address to continue.
+                </p>
+              )}
+
+              <div className="checkout-summary-trust">
+                <span>
+                  <ShieldCheck size={17} />
+                  <small>Secure<br />Payments</small>
+                </span>
+                <span>
+                  <Truck size={17} />
+                  <small>Fast<br />Delivery</small>
+                </span>
+                <span>
+                  <PackageCheck size={17} />
+                  <small>Easy<br />Returns</small>
+                </span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div className="checkout-sticky-footer">
+          <div className="checkout-sticky-footer__inner">
+            <div className="checkout-sticky-footer__total">
+              <span>Total Payable</span>
+              <strong>₹{formatPrice(total)}</strong>
+            </div>
 
             <button
               type="button"
@@ -1104,46 +1261,56 @@ function Checkout() {
                 (isBuyNow && !buyNowVariantId)
               }
             >
-              {placingOrder
-                ? "Placing Order..."
-                : paymentMethod === "online"
-                  ? "Online Payment Unavailable"
-                  : "Place Order"}
-
-              {!placingOrder && (
-                <ChevronRight size={17} />
-              )}
+              {placingOrder ? "Placing Order..." : "Place Order"}
+              {!placingOrder && <ChevronRight size={18} />}
             </button>
-
-            {isBuyNow && !buyNowVariantId && (
-              <p className="checkout-summary-warning">
-                This product's variant was not provided.
-                Return to Products and try Buy Now again.
-              </p>
-            )}
-
-            {!selectedAddress && (
-              <p className="checkout-summary-warning">
-                Select a delivery address to continue.
-              </p>
-            )}
-
-            <div className="checkout-summary-trust">
-              <PackageCheck size={17} />
-
-              <div>
-                <strong>
-                  Review before ordering
-                </strong>
-
-                <span>
-                  Confirm your address, products
-                  and payment method before continuing.
-                </span>
-              </div>
-            </div>
-          </aside>
+          </div>
         </div>
+
+        {couponSheetOpen && (
+          <div
+            className="checkout-coupon-overlay"
+            role="presentation"
+            onMouseDown={event => {
+              if (event.target === event.currentTarget) {
+                setCouponSheetOpen(false);
+              }
+            }}
+          >
+            <section
+              className="checkout-coupon-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="checkout-coupon-title"
+            >
+              <div className="checkout-coupon-sheet__handle" />
+              <div className="checkout-coupon-sheet__header">
+                <h2 id="checkout-coupon-title">Apply Coupon</h2>
+                <button
+                  type="button"
+                  onClick={() => setCouponSheetOpen(false)}
+                  aria-label="Close coupons"
+                >
+                  ×
+                </button>
+              </div>
+              <div className="checkout-coupon-sheet__content">
+                <CouponApplication
+                  placement="checkout"
+                  subtotal={checkoutSubtotal}
+                  coupon={effectiveCoupon}
+                  onChange={isBuyNow ? setBuyNowCoupon : setAppliedCoupon}
+                  variantId={isBuyNow ? buyNowVariantId : null}
+                  quantity={isBuyNow ? buyNowQuantity : null}
+                  contextKey={couponContextKey}
+                  persist={!isBuyNow}
+                  showHeading={false}
+                  compact
+                />
+              </div>
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );

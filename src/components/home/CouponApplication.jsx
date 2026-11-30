@@ -26,7 +26,9 @@ export default function CouponApplication({
   variantId,
   quantity,
   contextKey,
-  persist = true
+  persist = true,
+  showHeading = true,
+  compact = false
 }) {
   const [coupons, setCoupons] = useState([]);
   const [enteredCode, setEnteredCode] = useState(null);
@@ -151,16 +153,26 @@ export default function CouponApplication({
   }
 
   return (
-    <section className="coupon-application" aria-label="Apply a coupon">
-      <div className="coupon-application__heading">
-        <TicketPercent size={18} aria-hidden="true" />
-        <div>
-          <strong>Apply a coupon</strong>
-          <span>Only coupons eligible for your order are shown.</span>
+    <section
+      className={`coupon-application${compact ? " coupon-application--compact" : ""}`}
+      aria-label="Apply a coupon"
+    >
+      {showHeading && (
+        <div className="coupon-application__heading">
+          <TicketPercent size={18} aria-hidden="true" />
+          <div>
+            <strong>Apply a coupon</strong>
+            <span>Only coupons eligible for your order are shown.</span>
+          </div>
         </div>
-      </div>
+      )}
 
       <form className="coupon-application__form" onSubmit={handleApply}>
+        <TicketPercent
+          className="coupon-application__ticket"
+          size={20}
+          aria-hidden="true"
+        />
         <label className="coupon-application__input-wrap">
           <span className="sr-only">Coupon code</span>
           <input
@@ -207,51 +219,70 @@ export default function CouponApplication({
       {coupons.length > 0 && (
         <div className="coupon-application__available">
           <span className="coupon-application__available-title">
-            Available here
+            Available Coupons ({coupons.length})
           </span>
-          {coupons.map((availableCoupon) => (
-            <div
-              key={availableCoupon.id || availableCoupon.code}
-              className="coupon-application__coupon"
-            >
-              <div className="coupon-application__coupon-details">
-                <strong>{availableCoupon.code}</strong>
-                <span>
-                  {availableCoupon.description ||
-                    (availableCoupon.discount_type === "percentage"
-                      ? `${availableCoupon.discount_value}% off`
-                      : `₹${formatPrice(availableCoupon.discount_value)} off`)}
+          {coupons.map((availableCoupon) => {
+            const savings = Number(
+              availableCoupon.discount_amount ??
+              availableCoupon.max_discount_amount ??
+              (
+                availableCoupon.discount_type === "fixed"
+                  ? availableCoupon.discount_value
+                  : 0
+              )
+            );
+
+            return (
+              <div
+                key={availableCoupon.id || availableCoupon.code}
+                className="coupon-application__coupon"
+              >
+                <span className="coupon-application__code">
+                  <strong>{availableCoupon.code}</strong>
                 </span>
-                {Number(availableCoupon.min_order_value) > 0 && (
-                  <small>
-                    Min. order ₹{formatPrice(availableCoupon.min_order_value)}
-                  </small>
-                )}
-                {availableCoupon.discount_type === "percentage" &&
-                  Number(availableCoupon.max_discount_amount) > 0 && (
+                <div className="coupon-application__coupon-details">
+                  <span>
+                    {availableCoupon.description ||
+                      (availableCoupon.discount_type === "percentage"
+                        ? `${availableCoupon.discount_value}% off`
+                        : `₹${formatPrice(availableCoupon.discount_value)} off`)}
+                  </span>
+                  {Number(availableCoupon.min_order_value) > 0 && (
                     <small>
-                      Maximum savings ₹
-                      {formatPrice(availableCoupon.max_discount_amount)}
+                      Min. order ₹{formatPrice(availableCoupon.min_order_value)}
                     </small>
                   )}
+                  {availableCoupon.discount_type === "percentage" &&
+                    Number(availableCoupon.max_discount_amount) > 0 && (
+                      <small>
+                        Maximum savings ₹
+                        {formatPrice(availableCoupon.max_discount_amount)}
+                      </small>
+                    )}
+                  {savings > 0 && (
+                    <small className="coupon-application__savings">
+                      Save up to ₹{formatPrice(savings)}
+                    </small>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={
+                    applying ||
+                    (coupon?.applied &&
+                      coupon.code === availableCoupon.code)
+                  }
+                  onClick={() => applyCoupon(availableCoupon.code)}
+                  aria-label={`Apply coupon ${availableCoupon.code}`}
+                >
+                  {coupon?.applied &&
+                  coupon.code === availableCoupon.code
+                    ? "Applied"
+                    : "Apply"}
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={
-                  applying ||
-                  (coupon?.applied &&
-                    coupon.code === availableCoupon.code)
-                }
-                onClick={() => applyCoupon(availableCoupon.code)}
-                aria-label={`Apply coupon ${availableCoupon.code}`}
-              >
-                {coupon?.applied &&
-                coupon.code === availableCoupon.code
-                  ? "Applied"
-                  : "Apply"}
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

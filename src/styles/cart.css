@@ -89,35 +89,6 @@
     line-height: 1.55;
 }
 
-.aumveda-cart-header__count {
-    min-height: 38px;
-
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-
-    padding: 0 14px;
-
-    border: 1px solid var(--cart-border);
-    border-radius: 999px;
-
-    background: var(--cart-ivory);
-    color: var(--cart-muted);
-
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.aumveda-cart-header__count svg {
-    color: var(--cart-green);
-}
-
-.aumveda-cart-header__count strong {
-    color: var(--cart-green);
-    font-size: 16px;
-    font-weight: 800;
-}
-
 /* ============================================================
    ERROR MESSAGE
 ============================================================ */
@@ -233,6 +204,82 @@
     cursor: not-allowed;
 }
 
+.aumveda-cart-selection-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-height: 43px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--cart-border);
+}
+
+.aumveda-cart-select-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--cart-green);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.aumveda-cart-select-all input,
+.aumveda-cart-item__select {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--cart-green);
+    cursor: pointer;
+}
+
+.aumveda-cart-select-all input:disabled,
+.aumveda-cart-item__select:disabled {
+    cursor: not-allowed;
+}
+
+.aumveda-cart-selected-count {
+    flex: 1;
+    color: var(--cart-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.aumveda-cart-remove-selected {
+    min-height: 31px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 0 10px;
+    border: 1px solid rgba(127, 73, 56, 0.18);
+    border-radius: 8px;
+
+    color: #8c5347;
+    background: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.aumveda-cart-remove-selected:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: #75473b;
+    background: #75473b;
+}
+
+.aumveda-cart-remove-selected:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 /* ============================================================
    ITEMS LIST
 ============================================================ */
@@ -251,6 +298,7 @@
 
     display: grid;
     grid-template-columns:
+        20px
         94px
         minmax(0, 1fr)
         112px
@@ -691,9 +739,14 @@
     transition: 0.2s ease;
 }
 
-.aumveda-checkout-button:hover {
+.aumveda-checkout-button:hover:not(:disabled) {
     border-color: var(--cart-brown);
     background: var(--cart-brown);
+}
+
+.aumveda-checkout-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .aumveda-cart-summary__info {
@@ -872,6 +925,7 @@
 
     .aumveda-cart-item {
         grid-template-columns:
+            20px
             85px
             minmax(0, 1fr)
             100px;
@@ -885,12 +939,12 @@
     }
 
     .aumveda-cart-item__quantity {
-        grid-column: 3;
+        grid-column: 4;
         grid-row: 1;
     }
 
     .aumveda-cart-item__total {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 2;
 
         flex-direction: row;
@@ -922,6 +976,7 @@
 
     .aumveda-cart-item {
         grid-template-columns:
+            20px
             94px
             minmax(0, 1fr)
             112px;
@@ -936,12 +991,12 @@
     }
 
     .aumveda-cart-item__quantity {
-        grid-column: 3;
+        grid-column: 4;
         grid-row: 1;
     }
 
     .aumveda-cart-item__total {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 2;
     }
 }
@@ -969,12 +1024,6 @@
         font-size: 11px;
     }
 
-    .aumveda-cart-header__count {
-        min-height: 34px;
-        padding: 0 10px;
-        font-size: 11px;
-    }
-
     .aumveda-cart-items {
         padding: 12px;
         border-radius: 11px;
@@ -996,6 +1045,7 @@
 
     .aumveda-cart-item {
         grid-template-columns:
+            20px
             78px
             minmax(0, 1fr);
 
@@ -1006,7 +1056,7 @@
     }
 
     .aumveda-cart-item__image {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 1;
 
         width: 78px;
@@ -1014,7 +1064,7 @@
     }
 
     .aumveda-cart-item__details {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 1;
     }
 
@@ -1041,7 +1091,7 @@
     }
 
     .aumveda-cart-item__quantity {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 2;
 
         align-items: flex-start;
@@ -1063,7 +1113,7 @@
     }
 
     .aumveda-cart-item__total {
-        grid-column: 2;
+        grid-column: 3;
         grid-row: 3;
 
         display: flex;
@@ -1106,10 +1156,6 @@
         padding: 13px 7px 25px;
     }
 
-    .aumveda-cart-header {
-        flex-wrap: wrap;
-    }
-
     .aumveda-cart-header h1 {
         font-size: 28px;
     }
@@ -1120,6 +1166,7 @@
 
     .aumveda-cart-item {
         grid-template-columns:
+            20px
             70px
             minmax(0, 1fr);
 
