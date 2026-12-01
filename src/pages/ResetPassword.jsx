@@ -74,7 +74,7 @@ export default function ResetPassword() {
             ) : (
               <form className="auth-form" onSubmit={handleSubmit}>
                 <div className="auth-field">
-                  <label htmlFor="new-password">New Password</label>
+                  <label htmlFor="new-password">New Password *</label>
                   <div className="auth-input">
                     <Lock size={18} />
                     <input
@@ -89,7 +89,7 @@ export default function ResetPassword() {
                   </div>
                 </div>
                 <div className="auth-field">
-                  <label htmlFor="confirm-password">Confirm Password</label>
+                  <label htmlFor="confirm-password">Confirm Password *</label>
                   <div className="auth-input">
                     <Lock size={18} />
                     <input

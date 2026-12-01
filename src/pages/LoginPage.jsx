@@ -949,7 +949,7 @@ function LoginPage() {
                                         <label
                                             htmlFor="login-email"
                                         >
-                                            Email Address
+                                            Email Address *
                                         </label>
 
 
@@ -993,7 +993,7 @@ function LoginPage() {
                                             <label
                                                 htmlFor="login-password"
                                             >
-                                                Password
+                                                Password *
                                             </label>
 
 
@@ -1138,7 +1138,7 @@ function LoginPage() {
                                         <label
                                             htmlFor="login-phone"
                                         >
-                                            Phone Number
+                                            Phone Number *
                                         </label>
 
 
@@ -1184,7 +1184,7 @@ function LoginPage() {
                                                 <label
                                                     htmlFor="login-otp"
                                                 >
-                                                    Enter OTP
+                                                    Enter OTP *
                                                 </label>
 
 

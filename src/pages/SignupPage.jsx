@@ -1109,7 +1109,7 @@ function SignupPage() {
                                         <label
                                             htmlFor="signup-name"
                                         >
-                                            Full Name
+                                            Full Name *
                                         </label>
 
 
@@ -1149,7 +1149,7 @@ function SignupPage() {
                                         <label
                                             htmlFor="signup-email"
                                         >
-                                            Email Address
+                                            Email Address *
                                         </label>
 
 
@@ -1235,7 +1235,7 @@ function SignupPage() {
                                             <label
                                                 htmlFor="signup-password"
                                             >
-                                                Password
+                                                Password *
                                             </label>
 
 
@@ -1307,7 +1307,7 @@ function SignupPage() {
                                             <label
                                                 htmlFor="signup-confirm-password"
                                             >
-                                                Confirm Password
+                                                Confirm Password *
                                             </label>
 
 
@@ -1436,7 +1436,7 @@ function SignupPage() {
                                         <label
                                             htmlFor="phone-signup-name"
                                         >
-                                            Full Name
+                                            Full Name *
                                         </label>
 
 
@@ -1479,7 +1479,7 @@ function SignupPage() {
                                         <label
                                             htmlFor="phone-signup-phone"
                                         >
-                                            Phone Number
+                                            Phone Number *
                                         </label>
 
 
@@ -1525,7 +1525,7 @@ function SignupPage() {
                                                 <label
                                                     htmlFor="signup-otp"
                                                 >
-                                                    Enter OTP
+                                                    Enter OTP *
                                                 </label>
 
 

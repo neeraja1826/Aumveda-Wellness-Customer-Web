@@ -1497,7 +1497,7 @@ function Profile() {
                   onSubmit={handleSave}
                 >
                   <ProfileField
-                    label="Full Name"
+                    label="Full Name *"
                     htmlFor="profile-full-name"
                   >
                     <UserRound size={16} />
@@ -1854,7 +1854,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="Recipient Name"
+                  label="Recipient Name *"
                   htmlFor="address-recipient"
                 >
                   <input
@@ -1872,7 +1872,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="Phone Number"
+                  label="Phone Number *"
                   htmlFor="address-phone"
                 >
                   <input
@@ -1888,7 +1888,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="Address Line 1"
+                  label="Address Line 1 *"
                   htmlFor="address-line1"
                   full
                 >
@@ -1925,7 +1925,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="City"
+                  label="City *"
                   htmlFor="address-city"
                 >
                   <input
@@ -1941,7 +1941,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="State"
+                  label="State *"
                   htmlFor="address-state"
                 >
                   <input
@@ -1957,7 +1957,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="PIN Code"
+                  label="PIN Code *"
                   htmlFor="address-postal-code"
                 >
                   <input
@@ -1977,7 +1977,7 @@ function Profile() {
                 </AddressField>
 
                 <AddressField
-                  label="Country"
+                  label="Country *"
                   htmlFor="address-country"
                 >
                   <input

@@ -764,7 +764,7 @@ export function OrderManagementActions({ order }) {
                           </select>
                         </label>
                         <label>
-                          Quantity (max {item.quantity})
+                          Quantity (max {item.quantity}) *
                           <input
                             type="number"
                             min="1"

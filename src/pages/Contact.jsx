@@ -680,7 +680,7 @@ ${formData.message}
 
                                     <label>
 
-                                        Name
+                                        Name *
 
                                         <input
                                             type="text"
@@ -701,7 +701,7 @@ ${formData.message}
 
                                     <label>
 
-                                        Email
+                                        Email *
 
                                         <input
                                             type="email"
@@ -769,7 +769,7 @@ ${formData.message}
 
                                 <label>
 
-                                    Message
+                                    Message *
 
                                     <textarea
                                         name="message"

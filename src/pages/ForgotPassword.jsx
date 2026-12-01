@@ -65,7 +65,7 @@ export default function ForgotPassword() {
 
             <form className="auth-form" onSubmit={handleSubmit}>
               <div className="auth-field">
-                <label htmlFor="reset-email">Email Address</label>
+                <label htmlFor="reset-email">Email Address *</label>
                 <div className="auth-input">
                   <Mail size={18} />
                   <input
