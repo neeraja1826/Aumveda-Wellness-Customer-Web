@@ -684,9 +684,10 @@ function LoginPage() {
                             className="auth-brand-mark"
                         >
 
-                            <Leaf
-                                size={28}
-                                strokeWidth={1.6}
+                            <img
+                                src="/aumveda-auth-logo.jpg"
+                                alt="AUMVEDA"
+                                className="auth-brand-logo-img"
                             />
 
                         </div>

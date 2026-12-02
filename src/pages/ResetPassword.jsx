@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Leaf, Lock } from "lucide-react";
+import { CheckCircle2, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { supabase } from "../services/supabase";
@@ -47,7 +47,13 @@ export default function ResetPassword() {
       <div className="auth-container auth-container--recovery">
         <section className="auth-brand-panel">
           <div className="auth-brand-content">
-            <div className="auth-brand-mark"><Leaf size={28} /></div>
+            <div className="auth-brand-mark">
+              <img
+                src="/aumveda-auth-logo.jpg"
+                alt="AUMVEDA"
+                className="auth-brand-logo-img"
+              />
+            </div>
             <p className="auth-eyebrow">ACCOUNT RECOVERY</p>
             <h1>Rooted in nature. Guided by Ayurveda.</h1>
           </div>
