@@ -23,6 +23,7 @@ import {
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useWishlist } from "../../context/WishlistContext";
+import { getProductPastelTheme } from "../../utils/pastelPalette";
 
 import "../../styles/product-card.css";
 
@@ -145,7 +146,11 @@ function getProductImages(product) {
     .map((item) => item.url);
 }
 
-export default function ProductCard({ product }) {
+export default function ProductCard({
+  product,
+  index = null,
+  disablePastel = false,
+}) {
   const navigate = useNavigate();
 
   const { isAuthenticated } = useAuth();
@@ -199,6 +204,10 @@ export default function ProductCard({ product }) {
 
   const safeIndex =
     imageCount > 0 ? imageIndex % imageCount : 0;
+
+  const pastel = disablePastel
+    ? null
+    : getProductPastelTheme(product, index);
 
   const activeImage = validImages[safeIndex] || "";
 
@@ -535,7 +544,19 @@ export default function ProductCard({ product }) {
 
   return (
     <motion.article
-      className="product-card"
+      className={
+        disablePastel ? "product-card product-card--plain" : "product-card"
+      }
+      style={
+        pastel
+          ? {
+              "--pc-pastel-bg": pastel.bg,
+              "--pc-pastel-rim": pastel.rim,
+              "--pc-pastel-border": pastel.border,
+              "--pc-pastel-icon": pastel.icon,
+            }
+          : undefined
+      }
       initial={{
         opacity: 0,
         y: 12,

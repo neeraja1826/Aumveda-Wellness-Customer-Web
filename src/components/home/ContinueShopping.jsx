@@ -30,6 +30,7 @@ import {
   getCustomerOrders,
   getCustomerOrderDetails,
 } from "../../services/orderService";
+import { getProductPastelTheme } from "../../utils/pastelPalette";
 
 import "../../styles/continue-shopping.css";
 
@@ -438,8 +439,16 @@ function ProductTile({
     navigate(productPath);
   }
 
+  const pastel = getProductPastelTheme(product);
+
   return (
-    <article className="aum-journey-card">
+    <article
+      className="aum-journey-card"
+      style={{
+        "--cj-pastel-bg": pastel.bg,
+        "--cj-pastel-rim": pastel.rim,
+      }}
+    >
 
       {/* PRODUCT IMAGE */}
 

@@ -25,6 +25,7 @@ import { getProducts } from "../../services/productService";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useAuth } from "../../context/AuthContext";
+import { getProductPastelTheme } from "../../utils/pastelPalette";
 
 import "../../styles/best-deals.css";
 
@@ -282,6 +283,7 @@ function normalizeProduct(raw) {
 
 function DealCard({
   product,
+  index = null,
   duplicate,
   priorityImage,
   wished,
@@ -298,10 +300,16 @@ function DealCard({
   )}`;
 
   const outOfStock = !product.in_stock;
+  const pastel = getProductPastelTheme(product, index);
 
   return (
     <article
       className="best-deal-card"
+      style={{
+        "--bd-pastel-bg": pastel.bg,
+        "--bd-pastel-rim": pastel.rim,
+        "--bd-pastel-border": pastel.border,
+      }}
       aria-hidden={duplicate ? "true" : undefined}
       inert={duplicate ? true : undefined}
     >
@@ -1475,6 +1483,11 @@ export default function BestDealsSection({ section }) {
                   <DealCard
                     key={`${product.id}-${index}`}
                     product={product}
+                    index={
+                      products.length > 0
+                        ? index % products.length
+                        : index
+                    }
                     duplicate={duplicate}
                     priorityImage={
                       index < 4 &&

@@ -47,6 +47,43 @@ const AUTO_SCROLL_SPEED = 20;
 const MANUAL_SCROLL_PAUSE = 2200;
 const ARROW_SCROLL_DURATION = 500;
 
+const CATEGORY_PASTEL_PALETTES = [
+  { bg: "#FCEEEF", rim: "#F6DBDD", border: "#ECCBCF", icon: "#A13A58" }, // Blush Rose (Women Care)
+  { bg: "#EFF7E8", rim: "#DFECD4", border: "#CCE0BE", icon: "#2B5B32" }, // Soft Sage (Wellness)
+  { bg: "#F4ECFA", rim: "#E7D8F3", border: "#D7C3E8", icon: "#5E3888" }, // Lavender (Personal Care)
+  { bg: "#FDF3E1", rim: "#F6E2C2", border: "#EBD3AE", icon: "#7E5119" }, // Warm Amber (Hair Care)
+  { bg: "#FCEEEB", rim: "#F5DDD8", border: "#ECCDC7", icon: "#944335" }, // Blush Peach (Skin Care)
+  { bg: "#EDF6E9", rim: "#DCECD6", border: "#C8DFBF", icon: "#22592E" }, // Mint Sage (Immunity)
+  { bg: "#E4F4F6", rim: "#D2EBEE", border: "#B2DBE0", icon: "#145D63" }, // Aqua Mint
+  { bg: "#FEF5DA", rim: "#F7E6B7", border: "#EAD08C", icon: "#7A520B" }, // Butter Cream
+  { bg: "#E9F0FC", rim: "#D5E3F8", border: "#BACFEA", icon: "#274D86" }, // Soft Sky
+  { bg: "#F3EFE4", rim: "#E6DFCE", border: "#D4C9B0", icon: "#554D27" }, // Warm Oat
+];
+
+function getCategoryPastel(name = "", index = 0) {
+  const norm = String(name || "").toLowerCase();
+  if (norm.includes("women") || norm.includes("fem") || norm.includes("matern")) {
+    return CATEGORY_PASTEL_PALETTES[0];
+  }
+  if (norm.includes("well") || norm.includes("tea") || norm.includes("ayur")) {
+    return CATEGORY_PASTEL_PALETTES[1];
+  }
+  if (norm.includes("personal") || norm.includes("body") || norm.includes("bath")) {
+    return CATEGORY_PASTEL_PALETTES[2];
+  }
+  if (norm.includes("hair") || norm.includes("scalp")) {
+    return CATEGORY_PASTEL_PALETTES[3];
+  }
+  if (norm.includes("skin") || norm.includes("face") || norm.includes("glow")) {
+    return CATEGORY_PASTEL_PALETTES[4];
+  }
+  if (norm.includes("immunit") || norm.includes("health") || norm.includes("digest")) {
+    return CATEGORY_PASTEL_PALETTES[5];
+  }
+
+  return CATEGORY_PASTEL_PALETTES[Math.abs(index) % CATEGORY_PASTEL_PALETTES.length];
+}
+
 function extractCategories(response) {
   if (Array.isArray(response)) return response;
 
@@ -557,10 +594,22 @@ export default function ExploreWellness({ section }) {
     const imageFailed =
       failedImages[String(category.id)];
 
+    const baseIndex =
+      visibleCategories.length > 0
+        ? index % visibleCategories.length
+        : index;
+    const pastel = getCategoryPastel(category.name, baseIndex);
+
     return (
       <article
         key={`${category.id}-${index}`}
         className="explore-category"
+        style={{
+          "--explore-pastel-bg": pastel.bg,
+          "--explore-pastel-rim": pastel.rim,
+          "--explore-pastel-border": pastel.border,
+          "--explore-pastel-icon": pastel.icon,
+        }}
         role="button"
         tabIndex={duplicate ? -1 : 0}
         aria-hidden={duplicate ? true : undefined}

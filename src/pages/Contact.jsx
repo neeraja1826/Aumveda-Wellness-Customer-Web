@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ArrowRight,
+  Bot,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import FAQChatbot from "../components/chatbot/FAQChatbot";
 import "../styles/contact.css";
 
 const CONTACT_EMAIL = "support@aumveda.com";
@@ -59,6 +61,8 @@ const FAQ_ITEMS = [
 ];
 
 function Contact() {
+  const chatbotRef = useRef(null);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -214,6 +218,30 @@ function Contact() {
                   </span>
                 </Link>
               </div>
+
+              <button
+                type="button"
+                className="aumveda-support-card aumveda-support-card--chatbot"
+                onClick={() => chatbotRef.current?.open()}
+              >
+                <div className="aumveda-support-card__icon">
+                  <Bot size={21} strokeWidth={1.75} />
+                </div>
+                <div className="aumveda-chatbot-card__copy">
+                  <div className="aumveda-chatbot-card__title-row">
+                    <h3>Chat Support</h3>
+                    <span className="aumveda-chatbot-badge">Instant Help</span>
+                  </div>
+                  <p>
+                    Get instant answers on orders, delivery, returns and
+                    products.
+                  </p>
+                </div>
+                <span className="aumveda-support-card__link aumveda-support-card__link--arrow">
+                  Open Chat Support
+                  <ArrowRight size={15} strokeWidth={2} />
+                </span>
+              </button>
             </div>
 
             {/* RIGHT: SEND US A MESSAGE */}
@@ -443,6 +471,8 @@ function Contact() {
           </div>
         </section>
       </div>
+
+      <FAQChatbot ref={chatbotRef} />
     </main>
   );
 }

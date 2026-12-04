@@ -75,7 +75,7 @@ function Footer() {
     }, []);
 
     const logoUrl = branding?.logo_url
-        ? `${branding.logo_url}?v=${branding.branding_version || 1}`
+        ? `${branding.logo_url}${branding.logo_url.includes("?") ? "&" : "?"}v=${branding.branding_version || 1}`
         : "";
 
     const siteName =

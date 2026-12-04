@@ -328,8 +328,8 @@
   background:
     linear-gradient(
       150deg,
-      #fcfbf7,
-      #f6f5ee
+      var(--cj-pastel-bg, #fcfbf7),
+      var(--cj-pastel-rim, #f6f5ee)
     );
 
   cursor: pointer;
@@ -345,6 +345,7 @@
 
   object-fit: contain;
   object-position: center;
+  mix-blend-mode: multiply;
 
   transition: transform 220ms ease;
 }

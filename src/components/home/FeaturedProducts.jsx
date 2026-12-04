@@ -25,6 +25,7 @@ import { getProducts } from "../../services/productService";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
+import { getProductPastelTheme } from "../../utils/pastelPalette";
 
 import "../../styles/featured-products.css";
 
@@ -138,6 +139,7 @@ function normalizeProduct(raw) {
 
 function FeaturedProductCard({
   product,
+  index = null,
   duplicate = false,
   onInteraction,
 }) {
@@ -163,6 +165,7 @@ function FeaturedProductCard({
 
   const wished = isWishlisted(product.id);
   const cartItem = getCartItem(product);
+  const pastel = getProductPastelTheme(product, index);
   const cartQuantity = numeric(cartItem?.quantity);
 
   const stockValue =
@@ -311,6 +314,11 @@ function FeaturedProductCard({
   return (
     <article
       className="featured-card"
+      style={{
+        "--fc-pastel-bg": pastel.bg,
+        "--fc-pastel-rim": pastel.rim,
+        "--fc-pastel-border": pastel.border,
+      }}
       aria-hidden={duplicate ? "true" : undefined}
       inert={duplicate ? true : undefined}
     >
@@ -1035,6 +1043,11 @@ export default function FeaturedProducts({
                 <FeaturedProductCard
                   key={`${product.id}-${index}`}
                   product={product}
+                  index={
+                    products.length > 0
+                      ? index % products.length
+                      : index
+                  }
                   duplicate={
                     canAutoScroll &&
                     index >= products.length

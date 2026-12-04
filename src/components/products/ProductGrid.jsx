@@ -8,6 +8,7 @@ import "../../styles/products-grid.css";
 function ProductGrid({
 
     products = [],
+    disablePastel = false,
 
 }) {
 
@@ -19,7 +20,7 @@ function ProductGrid({
 
             {
                 products.map(
-                    product => (
+                    (product, index) => (
 
                         <ProductCard
                             key={
@@ -29,6 +30,10 @@ function ProductGrid({
                             product={
                                 product
                             }
+
+                            index={index}
+
+                            disablePastel={disablePastel}
                         />
 
                     )

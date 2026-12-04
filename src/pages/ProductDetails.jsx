@@ -1789,6 +1789,7 @@ function ProductDetails() {
 
                         <ProductGrid
                             products={relatedProducts}
+                            disablePastel
                         />
 
                     </section>

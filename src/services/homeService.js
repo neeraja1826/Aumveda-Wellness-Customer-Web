@@ -6,7 +6,7 @@ import {
 } from "./publicRequestCache";
 
 const HERO_TTL = 15 * 60 * 1000;
-const CATEGORY_TTL = 30 * 60 * 1000;
+const CATEGORY_TTL = 5 * 60 * 1000;
 const CMS_TTL = 60 * 1000;
 const COUPONS_TTL = 30 * 1000;
 const HOMEPAGE_BANNERS_TTL = 60 * 1000;
@@ -76,7 +76,7 @@ export async function getMainPromoBanners() {
 
 export async function getHomeCategories() {
   return cachedPublicRequest(
-    "categories:v1",
+    "categories:v2",
     async () => {
       const response = await api.get("/categories");
 

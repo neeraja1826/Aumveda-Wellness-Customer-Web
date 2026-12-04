@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import {
     MessageCircle,
     X,
@@ -21,7 +21,7 @@ import {
 // FAQ CHATBOT
 // ============================================================
 
-export default function FAQChatbot() {
+const FAQChatbot = forwardRef(function FAQChatbot(_props, ref) {
 
     const [isOpen, setIsOpen] = useState(false);
 
@@ -250,6 +250,10 @@ export default function FAQChatbot() {
         setIsOpen(true);
         loadCategories();
     };
+
+    useImperativeHandle(ref, () => ({
+        open: openChatbot,
+    }));
 
 
 // ============================================================
@@ -739,4 +743,6 @@ export default function FAQChatbot() {
 
         </>
     );
-}
+});
+
+export default FAQChatbot;

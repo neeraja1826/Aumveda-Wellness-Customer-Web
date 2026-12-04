@@ -367,8 +367,8 @@
 
   background: linear-gradient(
     145deg,
-    #fbf8f1 0%,
-    #f5f0e6 100%
+    var(--bd-pastel-bg, #fbf8f1) 0%,
+    var(--bd-pastel-rim, #f5f0e6) 100%
   );
 
   border-bottom: 1px solid #f0eae0;
@@ -426,6 +426,7 @@
 
   object-fit: contain;
   object-position: center;
+  mix-blend-mode: multiply;
 
   transform: scale(1);
 

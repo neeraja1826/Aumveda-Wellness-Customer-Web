@@ -364,8 +364,8 @@
 
   background: linear-gradient(
     145deg,
-    #fbf8f0,
-    #f5f0e7
+    var(--fc-pastel-bg, #fbf8f0),
+    var(--fc-pastel-rim, #f5f0e7)
   );
 }
 
@@ -404,6 +404,7 @@
 
   object-fit: contain;
   object-position: center;
+  mix-blend-mode: multiply;
 
   transform: scale(1);
 

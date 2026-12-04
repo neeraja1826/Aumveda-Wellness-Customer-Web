@@ -7,7 +7,7 @@ import {
 } from "./publicRequestCache";
 
 const PRODUCT_TTL = 5 * 60 * 1000;
-const CATEGORY_TTL = 30 * 60 * 1000;
+const CATEGORY_TTL = 5 * 60 * 1000;
 
 /* ==========================================================
    PRODUCTS
@@ -55,7 +55,7 @@ export async function getProducts(params = {}) {
 
 export async function getCategories() {
   return cachedPublicRequest(
-    "products:categories",
+    "products:categories:v2",
     async () => {
       try {
         const response = await api.get(

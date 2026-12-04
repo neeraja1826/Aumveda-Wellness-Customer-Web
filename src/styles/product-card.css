@@ -99,9 +99,9 @@
   background:
     radial-gradient(
       ellipse at 50% 45%,
-      #faf6ec 0%,
-      #f1e9dc 72%,
-      #ebe2d4 100%
+      #ffffff 0%,
+      var(--pc-pastel-bg, #faf6ec) 56%,
+      var(--pc-pastel-rim, #f1e9dc) 100%
     );
 }
 
@@ -152,6 +152,7 @@
 
   object-fit: contain;
   object-position: center center;
+  mix-blend-mode: multiply;
 
   transform: scale(1);
   transform-origin: center center;
@@ -164,6 +165,10 @@
   transition:
     transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 500ms ease;
+}
+
+.product-card--plain .product-card__image-stage .product-card__image {
+  mix-blend-mode: normal;
 }
 
 /* ============================================================
@@ -966,6 +971,7 @@
 
   object-fit: contain;
   object-position: center center;
+  mix-blend-mode: multiply;
 
   transform: scale(1);
 
