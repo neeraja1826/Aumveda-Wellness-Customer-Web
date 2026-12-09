@@ -33,6 +33,7 @@ import {
   getCustomerNotifications,
   markAllCustomerNotificationsRead,
   markCustomerNotificationRead,
+  registerCustomerWebPushSubscription,
 } from "../../services/notificationService";
 
 import "../../styles/navbar.css";
@@ -464,6 +465,12 @@ export default function Navbar() {
       setNotificationMenuOpen(false);
     } else {
       setNotificationMenuOpen(true);
+      void registerCustomerWebPushSubscription().catch((error) => {
+        console.error(
+          "Unable to register browser notifications:",
+          error?.message || error,
+        );
+      });
       refreshNotifications();
     }
   }
