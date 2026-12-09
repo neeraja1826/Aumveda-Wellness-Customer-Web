@@ -833,8 +833,15 @@
         rgba(87,102,84,.10);
 
     color:
-        #4d604b;
+        #115c45;
 
+}
+
+.auth-password-hint {
+    margin: 0 0 14px;
+    color: #115c45;
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 

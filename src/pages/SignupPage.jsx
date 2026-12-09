@@ -26,6 +26,10 @@ import {
     useAuth
 } from "../context/AuthContext";
 
+import {
+    getPasswordPolicyError
+} from "../passwordPolicy";
+
 import "../styles/auth.css";
 
 
@@ -410,18 +414,12 @@ function SignupPage() {
         }
 
 
-        if (
-            form.password.length <
-            6
-        ) {
+        const passwordPolicyError =
+            getPasswordPolicyError(form.password);
 
-            setError(
-                "Password must contain at least 6 characters."
-            );
-
-
+        if (passwordPolicyError) {
+            setError(passwordPolicyError);
             return;
-
         }
 
 
@@ -1374,6 +1372,10 @@ function SignupPage() {
 
                                     </div>
 
+                                    <p className="auth-password-hint">
+                                        Use at least 8 characters, including an uppercase
+                                        letter, a number, and a special character.
+                                    </p>
 
                                     <button
                                         type="submit"

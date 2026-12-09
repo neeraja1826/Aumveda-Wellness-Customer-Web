@@ -11,6 +11,10 @@ import {
     supabase
 } from "../services/supabase";
 
+import {
+    getPasswordPolicyError
+} from "../passwordPolicy";
+
 
 /* ============================================================
    AUTH CONTEXT
@@ -420,15 +424,11 @@ export function AuthProvider({
         }
 
 
-        if (
-            password.length <
-            6
-        ) {
+        const passwordPolicyError =
+            getPasswordPolicyError(password);
 
-            throw new Error(
-                "Password must contain at least 6 characters."
-            );
-
+        if (passwordPolicyError) {
+            throw new Error(passwordPolicyError);
         }
 
 

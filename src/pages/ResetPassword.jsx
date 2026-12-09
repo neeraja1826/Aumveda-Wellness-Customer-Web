@@ -1,8 +1,15 @@
 
 import { useState } from "react";
-import { CheckCircle2, Lock, ArrowLeft } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  ArrowLeft,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../services/supabase";
+import { getPasswordPolicyError } from "../passwordPolicy";
 
 import "../styles/auth.css";
 import "../styles/discovery-pages.css";
@@ -10,6 +17,8 @@ import "../styles/discovery-pages.css";
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -20,8 +29,11 @@ export default function ResetPassword() {
 
     setError("");
 
-    if (password.length < 6) {
-      setError("Password must contain at least 6 characters.");
+    const passwordPolicyError =
+      getPasswordPolicyError(password);
+
+    if (passwordPolicyError) {
+      setError(passwordPolicyError);
       return;
     }
 
@@ -149,7 +161,8 @@ export default function ResetPassword() {
               <h2>Reset Password</h2>
 
               <p>
-                Create a new password for your Aumveda account.
+                Use at least 8 characters, including an uppercase letter, a
+                number, and a special character.
               </p>
             </div>
 
@@ -173,7 +186,7 @@ export default function ResetPassword() {
 
                   <input
                     id="new-password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     className="auth-input"
                     placeholder="Enter new password"
                     value={password}
@@ -181,10 +194,27 @@ export default function ResetPassword() {
                       setPassword(event.target.value)
                     }
                     autoComplete="new-password"
-                    minLength={6}
+                    minLength={8}
                     required
                     disabled={loading}
                   />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() =>
+                      setShowPassword((visible) => !visible)
+                    }
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    disabled={loading}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -198,7 +228,7 @@ export default function ResetPassword() {
 
                   <input
                     id="confirm-password"
-                    type="password"
+                    type={showConfirmPassword ? "text" : "password"}
                     className="auth-input"
                     placeholder="Confirm new password"
                     value={confirmPassword}
@@ -206,10 +236,29 @@ export default function ResetPassword() {
                       setConfirmPassword(event.target.value)
                     }
                     autoComplete="new-password"
-                    minLength={6}
+                    minLength={8}
                     required
                     disabled={loading}
                   />
+                  <button
+                    type="button"
+                    className="auth-password-toggle"
+                    onClick={() =>
+                      setShowConfirmPassword((visible) => !visible)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirmation password"
+                        : "Show confirmation password"
+                    }
+                    disabled={loading}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
+                  </button>
                 </div>
               </div>
 
