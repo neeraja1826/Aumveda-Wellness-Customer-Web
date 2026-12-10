@@ -4,8 +4,10 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Leaf,
   Lock,
   ArrowLeft,
+  ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../services/supabase";
@@ -99,22 +101,41 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <main className="auth-page">
-        <div className="auth-container">
+      <main className="auth-page auth-page--recovery">
+        <div className="auth-container auth-container--recovery">
           <div className="auth-brand-panel">
             <div className="auth-brand-content">
-              <h1>AUMVEDA</h1>
-              <p>Wellness begins with you.</p>
+              <div className="auth-brand-mark">
+                <img
+                  src="/aumveda-auth-logo.jpg"
+                  alt="AUMVEDA"
+                  className="auth-brand-logo-img"
+                />
+              </div>
+              <p className="auth-eyebrow">AUMVEDA WELLNESS</p>
+              <h1>
+                Rooted in Nature.
+                <span>Refined by Ayurveda.</span>
+              </h1>
+              <p className="auth-brand-description">
+                A simple, secure way to get back to your wellness journey.
+              </p>
+              <div className="auth-brand-points">
+                <div><span>01</span>Secure password recovery</div>
+                <div><span>02</span>Your account stays protected</div>
+                <div><span>03</span>Back to wellness in moments</div>
+              </div>
             </div>
           </div>
 
           <div className="auth-form-panel">
             <div className="auth-form-wrapper">
-              <div className="auth-heading">
-                <div className="auth-icon">
+              <div className="auth-heading auth-recovery-heading">
+                <div className="auth-icon auth-recovery-icon">
                   <CheckCircle2 size={30} />
                 </div>
 
+                <p className="auth-recovery-eyebrow">ACCOUNT SECURITY</p>
                 <h2>Password Updated!</h2>
 
                 <p>
@@ -127,8 +148,12 @@ export default function ResetPassword() {
                 to="/login"
                 className="auth-submit"
               >
-                Back to Login
+                Back to Login <ArrowLeft size={17} />
               </Link>
+              <div className="auth-recovery-footer">
+                <Leaf size={14} />
+                <span>Secure access to your AUMVEDA account</span>
+              </div>
             </div>
           </div>
         </div>
@@ -137,12 +162,30 @@ export default function ResetPassword() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-container">
+    <main className="auth-page auth-page--recovery">
+      <div className="auth-container auth-container--recovery">
         <div className="auth-brand-panel">
           <div className="auth-brand-content">
-            <h1>AUMVEDA</h1>
-            <p>Wellness begins with you.</p>
+            <div className="auth-brand-mark">
+              <img
+                src="/aumveda-auth-logo.jpg"
+                alt="AUMVEDA"
+                className="auth-brand-logo-img"
+              />
+            </div>
+            <p className="auth-eyebrow">AUMVEDA WELLNESS</p>
+            <h1>
+              Rooted in Nature.
+              <span>Refined by Ayurveda.</span>
+            </h1>
+            <p className="auth-brand-description">
+              A simple, secure way to get back to your wellness journey.
+            </p>
+            <div className="auth-brand-points">
+              <div><span>01</span>Secure password recovery</div>
+              <div><span>02</span>Your account stays protected</div>
+              <div><span>03</span>Back to wellness in moments</div>
+            </div>
           </div>
         </div>
 
@@ -153,21 +196,22 @@ export default function ResetPassword() {
               Back to Login
             </Link>
 
-            <div className="auth-heading">
-              <div className="auth-icon">
+            <div className="auth-heading auth-recovery-heading">
+              <div className="auth-icon auth-recovery-icon">
                 <Lock size={25} />
               </div>
 
-              <h2>Reset Password</h2>
+              <p className="auth-recovery-eyebrow">ACCOUNT SECURITY</p>
+
+              <h2>Create a new password</h2>
 
               <p>
-                Use at least 8 characters, including an uppercase letter, a
-                number, and a special character.
+                Choose a strong password to secure your AUMVEDA account.
               </p>
             </div>
 
             {error && (
-              <div className="auth-message auth-error">
+              <div className="auth-message auth-message--error" role="alert">
                 {error}
               </div>
             )}
@@ -181,13 +225,12 @@ export default function ResetPassword() {
                   New Password
                 </label>
 
-                <div className="auth-input-wrapper">
+                <div className="auth-input auth-recovery-input">
                   <Lock size={18} />
 
                   <input
                     id="new-password"
                     type={showPassword ? "text" : "password"}
-                    className="auth-input"
                     placeholder="Enter new password"
                     value={password}
                     onChange={(event) =>
@@ -223,13 +266,12 @@ export default function ResetPassword() {
                   Confirm New Password
                 </label>
 
-                <div className="auth-input-wrapper">
+                <div className="auth-input auth-recovery-input">
                   <Lock size={18} />
 
                   <input
                     id="confirm-password"
                     type={showConfirmPassword ? "text" : "password"}
-                    className="auth-input"
                     placeholder="Confirm new password"
                     value={confirmPassword}
                     onChange={(event) =>
@@ -262,6 +304,11 @@ export default function ResetPassword() {
                 </div>
               </div>
 
+              <p className="auth-recovery-policy">
+                At least 8 characters, including an uppercase letter, a number,
+                and a special character.
+              </p>
+
               <button
                 type="submit"
                 className="auth-submit"
@@ -272,6 +319,16 @@ export default function ResetPassword() {
                   : "Update Password"}
               </button>
             </form>
+
+            <div className="auth-recovery-security">
+              <ShieldCheck size={15} />
+              <span>Use a password you haven’t used on another account.</span>
+            </div>
+
+            <div className="auth-recovery-footer">
+              <Leaf size={14} />
+              <span>Secure access to your AUMVEDA account</span>
+            </div>
           </div>
         </div>
       </div>

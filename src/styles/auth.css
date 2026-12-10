@@ -1536,6 +1536,204 @@
 
     }
 
+}
+
+
+/* ============================================================
+   PASSWORD RECOVERY
+============================================================ */
+
+    .auth-page--recovery {
+        padding-top: 32px;
+        padding-bottom: 32px;
+    }
+
+    .auth-container--recovery {
+        min-height: 620px;
+    }
+
+    .auth-page--recovery .auth-form-panel {
+        padding-top: 56px;
+        padding-bottom: 56px;
+    }
+
+    .auth-page--recovery .auth-form-wrapper {
+        max-width: 440px;
+    }
+
+    .auth-recovery-heading {
+        margin-bottom: 25px;
+    }
+
+    .auth-recovery-icon {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 22px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(87, 102, 84, .16);
+        border-radius: 16px;
+        background: #e9eee5;
+        color: #43513f;
+    }
+
+    .auth-recovery-heading .auth-recovery-eyebrow {
+        margin: 0 0 9px;
+        color: #576654;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.8px;
+    }
+
+    .auth-recovery-heading h2 {
+        margin-bottom: 11px;
+        font-size: clamp(30px, 3vw, 38px);
+        line-height: 1.15;
+    }
+
+    .auth-recovery-heading > p:last-child {
+        max-width: 390px;
+        margin: 0;
+        color: #776c62;
+        font-size: 14px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.65;
+    }
+
+    .auth-page--recovery .auth-form {
+        gap: 18px;
+    }
+
+    .auth-recovery-input {
+        height: 54px;
+        border-radius: 13px;
+    }
+
+    .auth-recovery-input input {
+        font-size: 14px;
+    }
+
+    .auth-page--recovery .auth-submit {
+        min-height: 52px;
+        height: auto;
+        margin-top: 2px;
+        border-radius: 13px;
+        font-size: 13px;
+    }
+
+    .auth-page--recovery .auth-message {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 13px 15px;
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .auth-page--recovery .auth-message--error {
+        border: 1px solid rgba(160, 65, 45, .2);
+        background: #fff3f0;
+        color: #8c3f2f;
+    }
+
+    .auth-page--recovery .auth-message--success {
+        border: 1px solid rgba(87, 102, 84, .2);
+        background: #edf3eb;
+        color: #3f6245;
+    }
+
+    .auth-page--recovery .auth-message--success svg {
+        flex: 0 0 auto;
+        margin-top: 1px;
+    }
+
+    .auth-page--recovery .auth-bottom-text {
+        margin: 21px 0 0;
+        color: #776c62;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .auth-page--recovery .auth-bottom-text a {
+        color: #43513f;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .auth-page--recovery .auth-bottom-text a:hover {
+        color: #381f12;
+        text-decoration: underline;
+    }
+
+    .auth-recovery-policy {
+        margin: -6px 0 0;
+        color: #81766d;
+        font-size: 12px;
+        line-height: 1.55;
+    }
+
+    .auth-recovery-security,
+    .auth-recovery-footer {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 8px;
+        color: #81766d;
+        font-size: 11px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .auth-recovery-security {
+        margin-top: 22px;
+        padding: 12px 14px;
+        border: 1px solid rgba(56, 31, 18, .08);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, .55);
+    }
+
+    .auth-recovery-security svg,
+    .auth-recovery-footer svg {
+        flex: 0 0 auto;
+        color: #576654;
+    }
+
+    .auth-recovery-footer {
+        align-items: center;
+        margin-top: 24px;
+        color: #9a9087;
+        font-size: 10px;
+    }
+
+    @media (max-width: 900px) {
+        .auth-container--recovery {
+            min-height: 0;
+        }
+
+        .auth-page--recovery .auth-form-panel {
+            padding: 48px 40px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .auth-page--recovery {
+            padding-top: 16px;
+            padding-bottom: 20px;
+        }
+
+        .auth-page--recovery .auth-form-panel {
+            padding: 34px 22px;
+        }
+
+        .auth-recovery-heading h2 {
+            font-size: 30px;
+        }
+    }
+
+
+@media (max-width: 380px) {
 
     .auth-method-tabs button {
 

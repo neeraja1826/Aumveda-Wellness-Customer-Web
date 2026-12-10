@@ -1,6 +1,13 @@
 
 import { useState } from "react";
-import { ArrowLeft, Mail } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Leaf,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../services/supabase";
 
@@ -72,12 +79,34 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-container">
+    <main className="auth-page auth-page--recovery">
+      <div className="auth-container auth-container--recovery">
         <div className="auth-brand-panel">
           <div className="auth-brand-content">
-            <h1>AUMVEDA</h1>
-            <p>Wellness begins with you.</p>
+            <div className="auth-brand-mark">
+              <img
+                src="/aumveda-auth-logo.jpg"
+                alt="AUMVEDA"
+                className="auth-brand-logo-img"
+              />
+            </div>
+
+            <p className="auth-eyebrow">AUMVEDA WELLNESS</p>
+
+            <h1>
+              Rooted in Nature.
+              <span>Refined by Ayurveda.</span>
+            </h1>
+
+            <p className="auth-brand-description">
+              A simple, secure way to get back to your wellness journey.
+            </p>
+
+            <div className="auth-brand-points">
+              <div><span>01</span>Secure password recovery</div>
+              <div><span>02</span>Your account stays protected</div>
+              <div><span>03</span>Back to wellness in moments</div>
+            </div>
           </div>
         </div>
 
@@ -88,27 +117,30 @@ export default function ForgotPassword() {
               Back to Login
             </Link>
 
-            <div className="auth-heading">
-              <div className="auth-icon">
+            <div className="auth-heading auth-recovery-heading">
+              <div className="auth-icon auth-recovery-icon">
                 <Mail size={25} />
               </div>
 
-              <h2>Forgot Password?</h2>
+              <p className="auth-recovery-eyebrow">ACCOUNT RECOVERY</p>
+
+              <h2>Forgot your password?</h2>
 
               <p>
-                Enter your registered email address. We'll send you
-                a link to reset your password.
+                Enter the email linked to your account and we’ll send you a
+                secure link to choose a new password.
               </p>
             </div>
 
             {error && (
-              <div className="auth-message auth-error">
+              <div className="auth-message auth-message--error" role="alert">
                 {error}
               </div>
             )}
 
             {success && (
-              <div className="auth-message auth-success">
+              <div className="auth-message auth-message--success" role="status">
+                <Check size={17} />
                 {success}
               </div>
             )}
@@ -122,13 +154,12 @@ export default function ForgotPassword() {
                   Email Address
                 </label>
 
-                <div className="auth-input-wrapper">
+                <div className="auth-input auth-recovery-input">
                   <Mail size={18} />
 
                   <input
                     id="reset-email"
                     type="email"
-                    className="auth-input"
                     placeholder="Enter your registered email"
                     value={email}
                     onChange={(event) =>
@@ -146,7 +177,8 @@ export default function ForgotPassword() {
                 className="auth-submit"
                 disabled={loading}
               >
-                {loading ? "Sending..." : "Send Reset Link"}
+                {loading ? "Sending reset link..." : "Send reset link"}
+                {!loading && <ArrowRight size={17} />}
               </button>
             </form>
 
@@ -154,6 +186,16 @@ export default function ForgotPassword() {
               Remember your password?{" "}
               <Link to="/login">Login</Link>
             </p>
+
+            <div className="auth-recovery-security">
+              <ShieldCheck size={15} />
+              <span>Only someone with access to your email can reset your password.</span>
+            </div>
+
+            <div className="auth-recovery-footer">
+              <Leaf size={14} />
+              <span>Secure access to your AUMVEDA account</span>
+            </div>
           </div>
         </div>
       </div>
