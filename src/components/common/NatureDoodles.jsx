@@ -2,6 +2,7 @@ import {
     motion
 } from "framer-motion";
 
+import { getPublicStorageUrl } from "../../services/supabase";
 import "../../styles/nature-doodles.css";
 
 
@@ -11,7 +12,7 @@ const doodles = [
         id: 1,
 
         image:
-            "https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/leaf-branch-1.webp",
+            getPublicStorageUrl("site_assets", "decorations", "leaf-branch-1.webp"),
 
         className:
             "nature-doodle nature-doodle--one",
@@ -24,7 +25,7 @@ const doodles = [
         id: 2,
 
         image:
-            "https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/herbal-branch-1.webp",
+            getPublicStorageUrl("site_assets", "decorations", "herbal-branch-1.webp"),
 
         className:
             "nature-doodle nature-doodle--two",
@@ -37,7 +38,7 @@ const doodles = [
         id: 3,
 
         image:
-            "https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/leaf-branch-1.webp",
+            getPublicStorageUrl("site_assets", "decorations", "leaf-branch-1.webp"),
 
         className:
             "nature-doodle nature-doodle--three",
@@ -50,7 +51,7 @@ const doodles = [
         id: 4,
 
         image:
-            "https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/herbal-branch-1.webp",
+            getPublicStorageUrl("site_assets", "decorations", "herbal-branch-1.webp"),
 
         className:
             "nature-doodle nature-doodle--four",

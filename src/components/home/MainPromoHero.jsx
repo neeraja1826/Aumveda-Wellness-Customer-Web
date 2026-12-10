@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { getMainPromoBanners } from "../../services/homeService";
+import { getPublicStorageUrl } from "../../services/supabase";
 
 import "../../styles/main-promo-hero.css";
 
@@ -23,20 +24,14 @@ import "../../styles/main-promo-hero.css";
    - Graceful image failure fallback
 ============================================================ */
 
-const SUPABASE_URL = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  "https://ihjbssbqwknyyzoewrik.supabase.co"
-).replace(/\/+$/, "");
-
-const STORAGE_BUCKET = "site_assets";
 const STORAGE_FOLDER = "main-promo-banner";
 const BANNER_FILENAME = "daily-wellness-essentials.webp";
 
-const BANNER_URL =
-  `${SUPABASE_URL}/storage/v1/object/public/` +
-  `${encodeURIComponent(STORAGE_BUCKET)}/` +
-  `${encodeURIComponent(STORAGE_FOLDER)}/` +
-  encodeURIComponent(BANNER_FILENAME);
+const BANNER_URL = getPublicStorageUrl(
+  "site_assets",
+  STORAGE_FOLDER,
+  BANNER_FILENAME
+);
 
 function getBannerList(response) {
   const candidates = [

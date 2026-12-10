@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { getHomeCategories } from "../../services/homeService";
+import { getPublicStorageUrl } from "../../services/supabase";
 
 import "../../styles/shop-by-need.css";
 
@@ -42,12 +43,6 @@ import "../../styles/shop-by-need.css";
    01 — SUPABASE CONFIGURATION
 ============================================================ */
 
-const SUPABASE_URL = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  "https://ihjbssbqwknyyzoewrik.supabase.co"
-).replace(/\/+$/, "");
-
-const STORAGE_BUCKET = "site_assets";
 const STORAGE_FOLDER = "shop-by-need";
 
 /* ============================================================
@@ -60,19 +55,11 @@ const STORAGE_FOLDER = "shop-by-need";
 ============================================================ */
 
 function getStorageImage(filename) {
-  if (!SUPABASE_URL || !filename) {
-    return "";
-  }
-
-  const bucket = encodeURIComponent(STORAGE_BUCKET);
-
-  const folder = encodeURIComponent(STORAGE_FOLDER);
-
-  const file = encodeURIComponent(filename);
-
-  return (
-    `${SUPABASE_URL}/storage/v1/object/public/` +
-    `${bucket}/${folder}/${file}`
+  if (!filename) return "";
+  return getPublicStorageUrl(
+    "site_assets",
+    STORAGE_FOLDER,
+    filename
   );
 }
 

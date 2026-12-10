@@ -15,9 +15,10 @@ import "../styles/auth.css";
 import "../styles/discovery-pages.css";
 
 const RESET_PASSWORD_URL =
-  import.meta.env.PROD
-    ? "https://www.aumvedawellness.in/reset-password"
-    : `${window.location.origin}/reset-password`;
+  import.meta.env.VITE_CUSTOMER_WEB_RESET_URL?.trim() ||
+  (import.meta.env.DEV
+    ? `${window.location.origin}/reset-password`
+    : "");
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -41,6 +42,12 @@ export default function ForgotPassword() {
     setLoading(true);
 
     try {
+      if (!RESET_PASSWORD_URL) {
+        throw new Error(
+          "VITE_CUSTOMER_WEB_RESET_URL is not configured."
+        );
+      }
+
       console.log("Requesting password reset:", normalizedEmail);
       console.log("Password reset redirect:", RESET_PASSWORD_URL);
 

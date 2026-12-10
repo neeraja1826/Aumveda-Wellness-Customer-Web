@@ -3,12 +3,12 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
+import { getPublicStorageUrl } from "../../services/supabase";
 import "../../styles/category-campaigns.css";
 
 /* ============================================================
    AUMVEDA — CATEGORY CAMPAIGNS
 
-   Storage:
    Bucket: site_assets
    Folder: category-campaigns
 
@@ -19,22 +19,14 @@ import "../../styles/category-campaigns.css";
    - Mobile horizontal swiping
 ============================================================ */
 
-const SUPABASE_URL = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  "https://ihjbssbqwknyyzoewrik.supabase.co"
-).replace(/\/+$/, "");
-
-const STORAGE_BUCKET = "site_assets";
 const STORAGE_FOLDER = "category-campaigns";
 
 function getStorageImage(filename) {
-  if (!SUPABASE_URL || !filename) return "";
-
-  return (
-    `${SUPABASE_URL}/storage/v1/object/public/` +
-    `${encodeURIComponent(STORAGE_BUCKET)}/` +
-    `${encodeURIComponent(STORAGE_FOLDER)}/` +
-    `${encodeURIComponent(filename)}`
+  if (!filename) return "";
+  return getPublicStorageUrl(
+    "site_assets",
+    STORAGE_FOLDER,
+    filename
   );
 }
 

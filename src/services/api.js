@@ -5,8 +5,9 @@ import { supabase } from "./supabase";
 // API BASE URL
 // ============================================================
 
-const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL;
+export const API_BASE_URL = String(
+    import.meta.env.VITE_API_BASE_URL || ""
+).trim().replace(/\/+$/, "");
 
 
 // ============================================================
@@ -14,11 +15,9 @@ const API_BASE_URL =
 // ============================================================
 
 if (!API_BASE_URL) {
-
-    console.error(
-        "VITE_API_BASE_URL is missing from the Customer Web .env file."
+    throw new Error(
+        "VITE_API_BASE_URL is missing from the Customer Web environment."
     );
-
 }
 
 

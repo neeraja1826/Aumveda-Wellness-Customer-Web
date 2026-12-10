@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 
+import { getPublicStorageUrl } from "../../services/supabase";
 import "../../styles/botanical-doodles.css";
 
 
@@ -8,7 +9,7 @@ const doodles = [
 {
 id:1,
 image:
-"https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/leaf-branch-1.webp",
+getPublicStorageUrl("site_assets", "decorations", "leaf-branch-1.webp"),
 top:"8%",
 left:"5%",
 size:90,
@@ -18,7 +19,7 @@ duration:9
 {
 id:2,
 image:
-"https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/herbal-branch-1.webp",
+getPublicStorageUrl("site_assets", "decorations", "herbal-branch-1.webp"),
 top:"30%",
 right:"4%",
 size:120,
@@ -29,7 +30,7 @@ duration:12
 {
 id:3,
 image:
-"https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/leaf-branch-1.webp",
+getPublicStorageUrl("site_assets", "decorations", "leaf-branch-1.webp"),
 bottom:"10%",
 left:"8%",
 size:100,
@@ -40,7 +41,7 @@ duration:10
 {
 id:4,
 image:
-"https://zgohazzneofbxnmqnhcl.supabase.co/storage/v1/object/public/site_assets/decorations/leaf-branch-1.webp",
+getPublicStorageUrl("site_assets", "decorations", "leaf-branch-1.webp"),
 bottom:"15%",
 right:"6%",
 size:110,

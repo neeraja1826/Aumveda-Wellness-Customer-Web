@@ -21,12 +21,6 @@ import "../../styles/hero.css";
 /* ============================================================
    AUMVEDA — DYNAMIC SUPABASE HERO CAROUSEL
 
-   Project:
-   cheuntpecafsdcjumkzs
-
-   Storage bucket:
-   site_assets
-
    Storage folder:
    products-banner
 

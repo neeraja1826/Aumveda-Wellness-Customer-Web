@@ -12,26 +12,11 @@
 ============================================================ */
 
 import { supabase } from "./supabase";
+import { API_BASE_URL } from "./api";
 
 /* ============================================================
    API CONFIGURATION
 ============================================================ */
-
-const API_BASE_URL = (
-    import.meta.env.VITE_CUSTOMER_API_URL ||
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000"
-).replace(/\/+$/, "");
-
-/*
-   Supports either:
-   VITE_CUSTOMER_API_URL=http://localhost:5000
-
-   or:
-   VITE_CUSTOMER_API_URL=http://localhost:5000/api/v1
-
-   The backend must register addresses under /api/v1.
-*/
 
 const API_ROOT = /\/api\/v1$/.test(API_BASE_URL)
     ? API_BASE_URL

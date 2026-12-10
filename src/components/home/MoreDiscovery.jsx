@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
+import { getPublicStorageUrl } from "../../services/supabase";
 import "../../styles/more-discovery.css";
 
 /* ============================================================
@@ -17,24 +18,14 @@ import "../../styles/more-discovery.css";
    - No product API requests
 ============================================================ */
 
-const SUPABASE_URL = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  "https://ihjbssbqwknyyzoewrik.supabase.co"
-).replace(/\/+$/, "");
-
-const STORAGE_BUCKET = "site_assets";
 const STORAGE_FOLDER = "more discovery";
 
 function getStorageImage(fileName) {
-  if (!SUPABASE_URL || !fileName) {
-    return "";
-  }
-
-  return (
-    `${SUPABASE_URL}/storage/v1/object/public/` +
-    `${encodeURIComponent(STORAGE_BUCKET)}/` +
-    `${encodeURIComponent(STORAGE_FOLDER)}/` +
-    encodeURIComponent(fileName)
+  if (!fileName) return "";
+  return getPublicStorageUrl(
+    "site_assets",
+    STORAGE_FOLDER,
+    fileName
   );
 }
 
